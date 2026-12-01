@@ -12,6 +12,9 @@ import {
   weekStartOf,
   type CarryPolicy,
 } from '@/lib/ledger/carry'
+import { reviewBudget } from '@/lib/ledger/budget'
+import { buildKokpit } from '@/lib/ledger/kokpit'
+import { categoryHue } from '@/lib/ledger/palette'
 import { rollUpByMonthAndCategory } from '@/lib/ledger/categories'
 import { addMonths } from '@/lib/ledger/funds'
 import { computeMonthlySeries, monthKeyOf, monthKeyToString } from '@/lib/ledger/monthly'
@@ -26,6 +29,7 @@ import {
   getWeeklyBudgets,
 } from '@/lib/queries/household'
 import { getUser } from '@/lib/auth/session'
+import { KokpitPanel } from '@/components/kokpit'
 import { BudgetTable } from './budget-table'
 import { CarryChart, type CarryPer } from './carry-chart'
 import { MonthNav } from './month-nav'
@@ -148,6 +152,19 @@ async function Budgets({ params }: { params: Record<string, string | string[] | 
     periodicNames,
   })
 
+  // The month's verdict above the form that edits it: the same panel the home
+  // screen opens with, judged against what is saved for this month.
+  const budgets: Record<string, bigint> = {}
+  const actuals: Record<string, bigint> = {}
+  const hues = new Map<string, number>()
+  for (const line of plan.lines) {
+    if (line.amount !== '') budgets[line.name] = BigInt(line.amount)
+    if (line.actualSen !== null) actuals[line.name] = BigInt(line.actualSen)
+    hues.set(line.name, categoryHue({ name: line.name, hue: line.hue }))
+  }
+  const review = reviewBudget(period, budgets, actuals, 'manual')
+  const kokpit = buildKokpit(period, review.totalBudget, review.totalActual, now)
+
   const year = buildBudgetYear({ periods: yearPeriods, history, budgets: yearBudgets })
 
   const carry = buildCarrySeries({
@@ -173,6 +190,13 @@ async function Budgets({ params }: { params: Record<string, string | string[] | 
   return (
     <div className="space-y-5">
       <MonthNav period={period} thisMonth={thisMonth} />
+      <KokpitPanel
+        kokpit={kokpit}
+        review={review}
+        hueOf={(name) => hues.get(name) ?? categoryHue({ name, hue: null })}
+        limit={review.lines.length}
+        moreHref="#"
+      />
       <BudgetTable plan={plan} />
       <YearStrip view={year} />
       <CarryChart
