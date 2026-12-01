@@ -121,7 +121,7 @@ export function MoneyInput({
           */
           className={`${
             hero
-              ? 'h-16 w-full rounded-sm border border-transparent bg-fill-tertiary pl-14 pr-4 text-2xl font-semibold text-ink transition-colors duration-150 placeholder:text-ink-faint focus:border-accent focus:bg-surface'
+              ? 'h-16 w-full rounded-sm border border-transparent bg-fill-tertiary pl-14 pr-4 text-2xl font-medium text-ink transition-colors duration-150 placeholder:text-ink-faint focus:border-accent focus:bg-surface'
               : CONTROL
           } tnum font-mono ${
             compact

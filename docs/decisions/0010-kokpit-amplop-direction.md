@@ -34,6 +34,9 @@ Amplop juga bagus ... tulisannya mudah dibaca, angkanya ... menarik dan unik").
   dark and an olive accent in light; the semantic token names are unchanged.
 - Catat puts Nominal first at the verdict size (24px). The system numeric
   keyboard stays: an in-app keypad would duplicate it and cost screen height.
+- After an unslop audit (Farrez: "Terapkan semua"): figures use weight 500, an
+  envelope draws a bar only when over or at 85% or more, and the colour tab
+  became a small dot beside the name.
 - Type stays on the four-step scale plus one verdict figure; the home screen's
   verdict figure is now the per-day amount, so the old "Uang bisa dipakai" stat
   lost its emphasis. The Sora face from the mockups is not added: it would be a

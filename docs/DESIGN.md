@@ -68,9 +68,12 @@ lagi sebagai aksen; `under` tetap mint dan `over` tetap merah.
 (`components/kokpit.tsx`): cincin porsi anggaran terpakai, angka yang aman
 dipakai per hari untuk sisa bulan (`lib/ledger/kokpit.ts`, hanya untuk bulan
 berjalan), dan sampai empat amplop kategori, yang lewat anggaran di atas.
-Amplop adalah kartu datar ber-border dengan tab warna kategori di atasnya; angka
-sisanya memakai warna tinta, bukan hue kategori, supaya kontrasnya tidak
-bergantung hue pilihan rumah tangga. Lewat anggaran ditandai tanda minus, glyph,
+Amplop adalah kartu datar ber-border dengan titik warna kategori di samping nama;
+angka sisanya memakai warna tinta, bukan hue kategori, supaya kontrasnya tidak
+bergantung hue pilihan rumah tangga. Batang hanya digambar untuk amplop yang
+lewat atau sudah terpakai 85% ke atas: batang di setiap kartu adalah tanda
+layar buatan AI (unslop), dan angkanya sudah menjawab. Angka vonis memakai
+bobot 500 (keputusan unslop 2 Des 2026), bukan 600. Lewat anggaran ditandai tanda minus, glyph,
 dan merah sekaligus. Angka vonis satu per layar adalah angka per hari itu.
 Catat membuka dengan Nominal sebesar angka vonis tepat di bawah arah uang.
 

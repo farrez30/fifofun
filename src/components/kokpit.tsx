@@ -46,7 +46,7 @@ export function KokpitPanel({ kokpit, review, hueOf, moreHref, limit = 4 }: Prop
           </h2>
           <p
             data-kokpit-figure
-            className={`mt-1 tnum font-mono text-2xl font-semibold ${
+            className={`mt-1 tnum font-mono text-2xl font-medium ${
               kokpit.state === 'over' ? 'text-over' : 'text-accent'
             }`}
           >
@@ -147,22 +147,26 @@ function Envelope({ line, hue }: { line: BudgetLine; hue: number }) {
   const over = line.delta > 0n
   const left = over ? line.delta : -line.delta
   const share = Math.min(100, line.share ?? 100)
+  // A bar only where the envelope is the news: over, or nearly empty. Every
+  // envelope carrying one is the "mini bar on every card" tell, and the figure
+  // already says how much is left.
+  const showBar = over || share >= 85
 
   return (
     <li
       data-envelope
-      className="squircle overflow-hidden rounded-md border border-line bg-surface"
+      className="squircle rounded-md border border-line bg-surface px-3 py-3"
     >
-      <div
-        aria-hidden="true"
-        className="h-1.5"
-        style={{ background: `oklch(var(--category-l) var(--category-c) ${hue})` }}
-      />
-      <div className="grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-0.5 px-3 pt-2 pb-3">
-        <span className="min-w-0 truncate text-sm font-medium text-ink">{line.category}</span>
-        <span
-          className={`tnum font-mono text-xl font-semibold ${over ? 'text-over' : 'text-ink'}`}
-        >
+      <div className="grid grid-cols-[1fr_auto] items-end gap-x-3 gap-y-0.5">
+        <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
+          <span
+            aria-hidden="true"
+            className="size-2 shrink-0 rounded-full"
+            style={{ background: `oklch(var(--category-l) var(--category-c) ${hue})` }}
+          />
+          <span className="truncate">{line.category}</span>
+        </span>
+        <span className={`tnum font-mono text-xl font-medium ${over ? 'text-over' : 'text-ink'}`}>
           {over ? (
             <>
               <span aria-hidden="true">▲ −</span>
@@ -175,16 +179,15 @@ function Envelope({ line, hue }: { line: BudgetLine; hue: number }) {
           {over ? 'lewat dari' : 'tersisa dari'} {formatIdr(line.budget)}
         </span>
         <span className="sr-only">{Math.round(share)} persen terpakai</span>
-        <div
-          aria-hidden="true"
-          className="col-span-2 mt-1.5 h-2 overflow-hidden rounded-full bg-sunken"
-        >
+      </div>
+      {showBar ? (
+        <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken">
           <span
             className={`bar-grow block h-full rounded-full ${over ? 'bg-over' : 'bg-accent'}`}
             style={{ width: `${share}%` }}
           />
         </div>
-      </div>
+      ) : null}
     </li>
   )
 }
