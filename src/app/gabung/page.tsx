@@ -30,7 +30,7 @@ export default async function JoinPage() {
       <div className="w-full max-w-sm">
         <div className="mb-8">
           <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">FiFoFun</p>
-          <h1 className="mt-2 text-xl font-semibold text-ink">
+          <h1 className="mt-2 text-xl font-medium text-ink">
             Masukkan kode undanganmu
           </h1>
           <p className="mt-2 text-sm text-ink-muted">

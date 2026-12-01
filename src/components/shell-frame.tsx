@@ -153,7 +153,7 @@ export function ShellFrame({ title, current, lead, back, account, tabs, navHint,
             semibold, the one size nothing else on the page uses.
           */}
           <h1
-            className={`text-xl font-semibold text-ink ${
+            className={`text-xl font-medium text-ink ${
               titled ? 'sr-only sm:not-sr-only' : back ? 'mt-1' : 'mt-2'
             }`}
           >

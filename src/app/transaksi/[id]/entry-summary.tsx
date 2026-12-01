@@ -41,7 +41,7 @@ export function EntrySummary({
         <SignedMoney
           sen={row.amount}
           direction={signedDirection(row.cashflow)}
-          className="text-2xl font-semibold"
+          className="text-2xl font-medium"
         />
       </p>
 

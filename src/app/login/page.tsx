@@ -21,7 +21,7 @@ export default async function LoginPage() {
           {/* A large title, the same role the shell gives every other screen.
               This is the first thing anyone sees, and it was a rung smaller
               than the headings inside the application. */}
-          <h1 className="mt-2 text-xl font-semibold text-ink">
+          <h1 className="mt-2 text-xl font-medium text-ink">
             Masuk ke catatan keuanganmu
           </h1>
         </div>

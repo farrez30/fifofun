@@ -106,7 +106,7 @@ export function Stat({
       )}
       <p
         className={`mt-1.5 tnum font-mono ${
-          emphasis ? 'text-2xl font-semibold text-ink' : 'text-xl text-ink'
+          emphasis ? 'text-2xl font-medium text-ink' : 'text-xl text-ink'
         }`}
       >
         {formatIdr(sen)}

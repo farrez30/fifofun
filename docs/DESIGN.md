@@ -86,11 +86,15 @@ Tailwind sendiri, bukan lagi peran Dynamic Type:
 
 | Peran | Kelas |
 |---|---|
-| Judul halaman | `text-xl font-semibold` |
+| Judul halaman | `text-xl font-medium` |
 | Judul seksi, label form | `text-sm font-medium` |
 | Teks berjalan, baris daftar, sel tabel | `text-sm` |
 | Metadata, keterangan, header kolom, chip | `text-xs` (redup: `text-ink-muted`/`text-ink-faint`) |
-| Angka vonis, satu per layar | `text-2xl font-semibold` tabular |
+| Angka vonis, satu per layar | `text-2xl font-medium` tabular |
+
+Bobot hanya 400 dan 500 (ADR 0010, keputusan unslop 2 Des 2026): beda tingkat
+lewat ukuran dan warna, bukan bobot. `font-semibold` tidak dipakai lagi di
+`src/`.
 
 Angka mono ikut tangga yang sama: `text-xl` untuk figur biasa di kartu,
 `text-sm` di baris, dan hanya satu `text-2xl` per layar, yaitu angka yang

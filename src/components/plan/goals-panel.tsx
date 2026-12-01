@@ -65,7 +65,7 @@ export function GoalsPanel({
       <div>
         <h3 className="text-sm font-medium text-ink">Dana darurat</h3>
         <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-          <p className="tnum font-mono text-2xl font-semibold text-ink">
+          <p className="tnum font-mono text-2xl font-medium text-ink">
             {formatIdr(emergency.amount)}
           </p>
           <MetaRow
@@ -266,7 +266,7 @@ function Figure({
     <div>
       <p className="text-xs text-ink-faint">{label}</p>
       <p
-        className={`mt-1.5 tnum font-mono text-xl text-ink ${emphasis ? 'font-semibold' : ''}`}
+        className={`mt-1.5 tnum font-mono text-xl text-ink ${emphasis ? 'font-medium' : ''}`}
       >
         {value}
       </p>
