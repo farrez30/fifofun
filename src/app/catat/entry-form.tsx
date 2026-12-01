@@ -140,6 +140,19 @@ export function EntryForm({ accounts, categories, defaults, entryKey }: Props) {
         </div>
       </fieldset>
 
+      {/* First, and the largest thing on the screen: the amount is what
+          somebody came to record, and the rest is choosing among a few. Sen
+          allowed: a bank row like Rp121.252,29 only pairs with its manual copy
+          on the exact amount, and a rounded one would be counted twice. */}
+      <MoneyInput
+        name="amount"
+        label="Nominal"
+        size="hero"
+        value={amount}
+        onChange={setAmount}
+        decimals
+      />
+
       {/* Keyed by direction so a pick left over from the other one is dropped
           rather than submitted against a cashflow that cannot hold it. */}
       {direction === 'neither' ? (
@@ -246,10 +259,6 @@ export function EntryForm({ accounts, categories, defaults, entryKey }: Props) {
           </p>
         </div>
       ) : null}
-
-      {/* Sen allowed: a bank row like Rp121.252,29 only pairs with its manual
-          copy on the exact amount, and a rounded one would be counted twice. */}
-      <MoneyInput name="amount" label="Nominal" value={amount} onChange={setAmount} decimals />
 
       <div className="space-y-1.5">
         <FieldLabel htmlFor={ids.note} hint="Boleh dikosongkan.">

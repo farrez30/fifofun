@@ -148,9 +148,9 @@
     one step darker than the canvas in light, and Apple's tertiary in dark,
     which is how iOS actually draws a search field sitting on a grouped card.
   */
-  --color-paper: light-dark(#f2f2f7, #000000);
-  --color-surface: light-dark(#ffffff, #1c1c1e);
-  --color-sunken: light-dark(#ededf2, #2c2c2e);
+  --color-paper: light-dark(#f3f5ef, #0b0e0c);
+  --color-surface: light-dark(#ffffff, #141a16);
+  --color-sunken: light-dark(#e8ece0, #1d241f);
 
   /*
     Separators are always semi-transparent, never a solid grey, so that one
@@ -160,8 +160,8 @@
     `opaqueSeparator`: #38383A measures weaker against a dark card than the
     plain separator does, which would invert the pair.
   */
-  --color-line: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.6));
-  --color-line-strong: light-dark(#aeaeb2, #48484a);
+  --color-line: light-dark(rgb(50 64 52 / 0.28), rgb(150 172 156 / 0.24));
+  --color-line-strong: light-dark(#a9b3a6, #3b473f);
 
   /* Control backgrounds and highlight overlays. Dark carries more alpha to
      reach the same perceived weight on a darker field. */
@@ -185,7 +185,7 @@
     the card colour (#1c1c1e) is darker than the track and read as nothing
     being chosen at all.
   */
-  --color-segment-on: light-dark(#ffffff, #636366);
+  --color-segment-on: light-dark(#ffffff, #3b473f);
 
   /*
     This application's semantics, bound to the system palette.
@@ -197,8 +197,8 @@
     red and green. `warn` is systemYellow's accessible variant, which is a real
     amber; accessible systemOrange is #C93400 and would collide with `over`.
   */
-  --color-accent: var(--color-system-teal);
-  --color-accent-strong: light-dark(#00567d, #70d7ff);
+  --color-accent: light-dark(#3f6b00, #c8f53a);
+  --color-accent-strong: light-dark(#2d5000, #dcff6a);
   --color-over: var(--color-system-red);
   --color-under: var(--color-system-mint);
   --color-warn: var(--color-system-yellow);
@@ -209,7 +209,7 @@
     whole system: change either side and re-measure, the same discipline the
     original file wrote down for `over` at 53%.
   */
-  --color-accent-wash: light-dark(#dceef6, #0e333c);
+  --color-accent-wash: light-dark(#e3efcc, #1f2a0a);
   --color-over-wash: light-dark(#fde8ea, #3e1917);
   --color-under-wash: light-dark(#dbf0e9, #0b322a);
   --color-warn-wash: light-dark(#faefda, #3a2a08);
@@ -279,24 +279,24 @@
 
   --color-material-ultra-thin: light-dark(
     rgb(255 255 255 / 0.62),
-    rgb(28 28 30 / 0.58)
+    rgb(20 26 22 / 0.58)
   );
   --color-material-thin: light-dark(
     rgb(255 255 255 / 0.72),
-    rgb(28 28 30 / 0.68)
+    rgb(20 26 22 / 0.68)
   );
   --color-material-regular: light-dark(
     rgb(255 255 255 / 0.82),
-    rgb(28 28 30 / 0.8)
+    rgb(20 26 22 / 0.8)
   );
   --color-material-thick: light-dark(
     rgb(255 255 255 / 0.92),
-    rgb(28 28 30 / 0.9)
+    rgb(20 26 22 / 0.9)
   );
 
   /* The opaque twin, for reduced transparency and for engines without a
      backdrop filter. The same visual weight, with no sampling. */
-  --color-material-opaque: light-dark(#f7f7fa, #1e1e20);
+  --color-material-opaque: light-dark(#f6f8f2, #171d19);
   --color-material-edge: light-dark(
     rgb(255 255 255 / 0.55),
     rgb(255 255 255 / 0.1)
@@ -915,6 +915,11 @@
 
   .bar-rise {
     transition: height 200ms ease-out;
+  }
+
+  /* The kokpit ring fills the same way the bars do: it lands, it does not sweep. */
+  .ring-grow {
+    transition: stroke-dasharray 300ms ease-out;
   }
 
   /*
@@ -1598,7 +1603,8 @@
     }
 
     .bar-grow,
-    .bar-rise {
+    .bar-rise,
+    .ring-grow {
       transition-duration: 1ms;
     }
 

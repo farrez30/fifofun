@@ -16,6 +16,8 @@ import { CategorySparks } from '@/components/chart/category-sparks'
 import { Waterfall } from '@/components/chart/waterfall'
 import { BillsPanel } from '@/components/bills-panel'
 import { Money, Stat } from '@/components/money'
+import { KokpitPanel } from '@/components/kokpit'
+import { buildKokpit } from '@/lib/ledger/kokpit'
 import { formatIdrCompact } from '@/lib/money'
 import { ReceivablesPanel } from '@/components/receivables-panel'
 import { formatJakarta, formatMonthKey } from '@/lib/datetime'
@@ -285,8 +287,19 @@ async function Dashboard({ akun }: { akun: string }) {
     hueOf: (name) => look(name).hue,
   })
 
+  // The answer the page opens with. Judged against the budget the panel below
+  // uses, set or derived, so the two can never disagree about what "left" is.
+  const kokpit = buildKokpit(latest.month, budgetReview.totalBudget, budgetReview.totalActual, new Date())
+
   return (
     <div className="space-y-10">
+      <KokpitPanel
+        kokpit={kokpit}
+        review={budgetReview}
+        hueOf={(name) => look(name).hue}
+        moreHref={`/anggaran?bulan=${latest.month}`}
+      />
+
       <section aria-labelledby="ringkasan-bulan">
         <h2 id="ringkasan-bulan" className="mb-3 text-sm font-medium text-ink">
           Bulan terakhir tercatat
@@ -315,7 +328,6 @@ async function Dashboard({ akun }: { akun: string }) {
             <Stat
               label={`Saldo ${scoped.name}`}
               sen={scopedPoints[scopedPoints.length - 1]?.closing ?? 0n}
-              emphasis
               previous={scopedPoints[scopedPoints.length - 2]?.closing}
               previousLabel={scopedPoints[scopedPoints.length - 2]?.month}
               info={`Saldo akhir ${latest.month} menurut catatan, termasuk perpindahan antar akun.`}
@@ -331,7 +343,6 @@ async function Dashboard({ akun }: { akun: string }) {
               */
               label="Uang bisa dipakai"
               sen={latest.statement.sisaUang}
-              emphasis
               previous={previous?.statement.sisaUang}
               previousLabel={previous?.month}
               info="Semua akun, turunan dari bulan sebelumnya. Berapa yang dipastikan bank ada di bagian Uangnya ada di mana."
