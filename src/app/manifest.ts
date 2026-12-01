@@ -32,8 +32,8 @@ export default function manifest(): MetadataRoute.Manifest {
       mistakes. The document's own theme colour follows the chosen appearance
       per request; this is the one the installer bakes in.
     */
-    background_color: '#000000',
-    theme_color: '#000000',
+    background_color: '#0b0e0c',
+    theme_color: '#0b0e0c',
     categories: ['finance', 'productivity'],
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

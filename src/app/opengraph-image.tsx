@@ -17,7 +17,7 @@ export const contentType = 'image/png'
 const INK = '#1f1d1b'
 const PAPER = '#e8e5e0'
 const MUTED = '#a8a29c'
-const TEAL = '#4fbfd4'
+const TEAL = '#c8f53a'
 const GREEN = '#3f9e88'
 
 export default async function OpengraphImage() {

@@ -58,9 +58,21 @@ komponen di dua skema warna. Slot high-contrast Apple adalah sumber yang benar
 untuk palet yang harus lolos. Tema gelap memakai nilai stok, yang memang sudah
 lolos.
 
-Aksennya tetap **systemTeal**, bukan systemBlue. systemBlue adalah default
-setiap antarmuka yang dibuat agar terlihat seperti iOS; teal satu-satunya hue
-yang membuat yang ini bisa dikenali.
+Arah visual diganti oleh ADR 0010 (2 Des 2026): kanvas hijau-hitam
+(`paper` #0b0e0c, `surface` #141a16), aksen **lime** #c8f53a di tema gelap dan
+**olive** #3f6b00 di tema terang. Nama token tidak berubah, jadi tombol, chip,
+dan batang ikut berganti warna tanpa disentuh. Teal dan systemBlue tidak dipakai
+lagi sebagai aksen; `under` tetap mint dan `over` tetap merah.
+
+**Kokpit dan amplop** (ADR 0010). Beranda dibuka dengan `KokpitPanel`
+(`components/kokpit.tsx`): cincin porsi anggaran terpakai, angka yang aman
+dipakai per hari untuk sisa bulan (`lib/ledger/kokpit.ts`, hanya untuk bulan
+berjalan), dan sampai empat amplop kategori, yang lewat anggaran di atas.
+Amplop adalah kartu datar ber-border dengan tab warna kategori di atasnya; angka
+sisanya memakai warna tinta, bukan hue kategori, supaya kontrasnya tidak
+bergantung hue pilihan rumah tangga. Lewat anggaran ditandai tanda minus, glyph,
+dan merah sekaligus. Angka vonis satu per layar adalah angka per hari itu.
+Catat membuka dengan Nominal sebesar angka vonis tepat di bawah arah uang.
 
 **Ruang.** Grid 4pt milik Tailwind sudah merupakan superset dari grid 8pt
 Apple, jadi `--spacing` tidak disentuh. Yang berubah aturannya: langkah genap
