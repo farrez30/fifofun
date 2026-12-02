@@ -20,7 +20,9 @@
     "db:import-supabase": "tsx src/db/import-supabase.ts",
     "test:e2e": "tsx --env-file=e2e/fixtures.env e2e/fixtures.tsx && playwright test",
     "test:e2e:mobile": "tsx --env-file=e2e/fixtures.env e2e/fixtures.tsx && playwright test --config playwright.mobile.config.ts",
-    "test:e2e:pages": "playwright test --config playwright.pages.config.ts"
+    "test:e2e:pages": "playwright test --config playwright.pages.config.ts",
+    "db:seed-dummy": "tsx src/db/seed-dummy.ts",
+    "db:hapus-dummy": "tsx src/db/hapus-dummy.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

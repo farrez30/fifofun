@@ -32,7 +32,12 @@ interface Props {
 }
 
 export function KokpitPanel({ kokpit, review, hueOf, moreHref, limit = 4 }: Props) {
-  const budgeted = review.lines.filter((line) => line.budget > 0n)
+  // Tightest first, by share used rather than rupiah left: `review.lines` is
+  // ranked by rupiah over budget, which floats a Rp55.000 subscription above a
+  // Rp1,2 juta food budget that is nearly gone. An overrun is a share above 100.
+  const budgeted = review.lines
+    .filter((line) => line.budget > 0n)
+    .sort((a, b) => (b.share ?? 0) - (a.share ?? 0))
   const shown = budgeted.slice(0, limit)
   const derived = review.source === 'derived'
 
