@@ -194,10 +194,12 @@ async function Budgets({ params }: { params: Record<string, string | string[] | 
         kokpit={kokpit}
         review={review}
         hueOf={(name) => hues.get(name) ?? categoryHue({ name, hue: null })}
-        limit={review.lines.length}
-        moreHref="#"
+        moreHref="#tabel-anggaran"
       />
-      <BudgetTable plan={plan} />
+      {/* The envelopes above show the four tightest; the rest are these rows. */}
+      <div id="tabel-anggaran" className="scroll-mt-4">
+        <BudgetTable plan={plan} />
+      </div>
       <YearStrip view={year} />
       <CarryChart
         categories={budgetable.map((category) => ({ id: category.id, name: category.name }))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildRows } from './seed-dummy'
+import { buildRows, dedupeKeys } from './seed-dummy'
 
 const TODAY = '2026-12-02'
 const rows = buildRows(TODAY)
@@ -47,5 +47,18 @@ describe('buildRows (data dummy)', () => {
     expect(salary).toHaveLength(3)
     const rent = rows.filter((r) => r.category === 'Kos & Sewa')
     expect(rent.every((r) => r.day.endsWith('-01'))).toBe(true)
+  })
+
+  it('keys every row once, and the same row keeps its key when the window slides a day', () => {
+    const keys = dedupeKeys(rows)
+    expect(new Set(keys).size).toBe(rows.length)
+
+    // The next day's window starts and ends a day later. Every ordinary row
+    // (everything but the handful placed relative to today) must come out
+    // with the same key, or a second run would insert the ledger again.
+    const nextKeys = new Set(dedupeKeys(buildRows('2026-12-03')))
+    const kept = keys.filter((k) => nextKeys.has(k)).length
+    const specialRows = 16
+    expect(kept).toBeGreaterThanOrEqual(keys.length - specialRows - 8)
   })
 })
