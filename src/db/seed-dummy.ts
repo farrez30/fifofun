@@ -62,7 +62,10 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const iso = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`
 
 export function buildRows(today: string): Row[] {
-  const next = rng(20261202)
+  // One generator per day, seeded by the date itself: a day gives the same
+  // rows whichever window it falls in, so a later run adds new days and leaves
+  // the old ones alone. Reassigned at the top of each day below.
+  let next = rng(0)
   const between = (a: number, b: number) => Math.round((a + next() * (b - a)) / 1000) * 1000
   const pick = <T>(items: T[]): T => items[Math.floor(next() * items.length)]
   const rows: Row[] = []
@@ -73,6 +76,7 @@ export function buildRows(today: string): Row[] {
 
   for (let cursor = new Date(start); cursor <= end; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
     const day = iso(cursor)
+    next = rng(Number(day.replaceAll('-', '')))
     const dom = cursor.getUTCDate()
     const dow = cursor.getUTCDay() // 0 Sunday
     const weekday = dow >= 1 && dow <= 5
@@ -132,6 +136,22 @@ export function buildRows(today: string): Row[] {
   return rows
 }
 
+/**
+ * A key built from what the row says, not from where it sits in the list.
+ * The window slides with today's date, so an index would shift every key by a
+ * day and a second run would insert the whole ledger again. The same text on
+ * the same minute (two coffees) gets a counter.
+ */
+export function dedupeKeys(rows: Row[]): string[] {
+  const seen = new Map<string, number>()
+  return rows.map((r) => {
+    const base = `dummy:${r.day}T${r.time}:${r.category}:${r.description}:${r.rupiah}`
+    const n = (seen.get(base) ?? 0) + 1
+    seen.set(base, n)
+    return n === 1 ? base : `${base}#${n}`
+  })
+}
+
 /** Monthly budgets per category; two of them are tight on purpose. */
 const BUDGETS: Record<string, number> = {
   'Makan/minum': 1200000,
@@ -145,6 +165,25 @@ const BUDGETS: Record<string, number> = {
   'Internet & TV': 389000,
   'Langganan Spotify': 54990,
   'Langganan Youtube': 59000,
+}
+
+/**
+ * Where some of the merchants are (Jakarta and around). Roughly two thirds of
+ * them get a point; the rest wait in the Peta queue, and one is marked as having
+ * no place at all (sells online), so every state of the screen has something.
+ */
+const PLACES: Record<string, { lat: number; lng: number; address: string } | 'tanpa'> = {
+  'Warteg Bahari': { lat: -6.3126, lng: 106.7539, address: 'Ciputat, Tangerang Selatan' },
+  'Nasi padang Sederhana': { lat: -6.2441, lng: 106.7993, address: 'Blok M, Jakarta Selatan' },
+  'Soto Betawi H. Maman': { lat: -6.2605, lng: 106.8137, address: 'Kemang, Jakarta Selatan' },
+  'Kopi Kenangan': { lat: -6.2272, lng: 106.8014, address: 'Senayan, Jakarta Pusat' },
+  'Janji Jiwa': { lat: -6.2297, lng: 106.831, address: 'Kuningan, Jakarta Selatan' },
+  'Alfamart Ciputat': { lat: -6.3098, lng: 106.7581, address: 'Ciputat, Tangerang Selatan' },
+  'Indomaret Pesanggrahan': { lat: -6.2478, lng: 106.762, address: 'Pesanggrahan, Jakarta Selatan' },
+  'Sate Taichan Senayan': { lat: -6.2279, lng: 106.8021, address: 'Senayan, Jakarta Pusat' },
+  'Bakmi GM': { lat: -6.2262, lng: 106.8567, address: 'Tebet, Jakarta Selatan' },
+  'Servis motor Honda': { lat: -6.2935, lng: 106.7412, address: 'Pamulang, Tangerang Selatan' },
+  'ShopeePay checkout': 'tanpa',
 }
 
 const OPENING: Record<string, number> = { mandiri: 8500000, cash: 400000, gopay: 150000, dana: 0, shopeepay: 0 }
@@ -213,6 +252,7 @@ async function main(): Promise<void> {
   }
 
   const sen = (rupiah: number) => BigInt(Math.round(rupiah * 100))
+  const keys = dedupeKeys(rows)
   const values = rows.map((r, i) => ({
     householdId: household.id,
     occurredAt: new Date(`${r.day}T${r.time}:00+07:00`),
@@ -223,7 +263,7 @@ async function main(): Promise<void> {
     fromAccountId: r.from ? (accountId.get(r.from) ?? null) : null,
     toAccountId: r.to ? (accountId.get(r.to) ?? null) : null,
     source: 'manual' as const,
-    dedupeKey: `dummy:${r.day}:${i}`,
+    dedupeKey: keys[i],
     isPassThrough: r.passThrough ?? false,
     needsReview: r.review ?? false,
     confirmedAt: r.review ? null : new Date(`${r.day}T${r.time}:00+07:00`),
@@ -232,6 +272,36 @@ async function main(): Promise<void> {
   for (let at = 0; at < values.length; at += 200) {
     await db.insert(schema.transactions).values(values.slice(at, at + 200)).onConflictDoNothing()
   }
+
+  // Places: keyed the way the Peta screen keys them, so a point lands on the
+  // transactions it belongs to.
+  const { placeKey } = await import('@/lib/ledger/places')
+  const placed = new Map<string, { label: string; place: (typeof PLACES)[string] }>()
+  for (const [i, r] of rows.entries()) {
+    const place = PLACES[r.description]
+    if (!place) continue
+    const key = placeKey({
+      id: String(i),
+      description: r.description,
+      amount: sen(r.rupiah),
+      cashflow: r.cashflow,
+      occurredAt: new Date(`${r.day}T${r.time}:00+07:00`),
+      categoryName: r.category,
+      source: 'manual',
+      isPassThrough: r.passThrough,
+    })
+    if (key) placed.set(key, { label: r.description, place })
+  }
+  const locationRows = [...placed].map(([merchantKey, { label, place }]) => ({
+    householdId: household.id,
+    merchantKey,
+    label,
+    address: place === 'tanpa' ? null : place.address,
+    lat: place === 'tanpa' ? null : place.lat,
+    lng: place === 'tanpa' ? null : place.lng,
+    source: 'riset',
+  }))
+  if (locationRows.length) await db.insert(schema.merchantLocations).values(locationRows).onConflictDoNothing()
 
   const months = [...new Set(rows.map((r) => r.day.slice(0, 7)))]
   const budgetRows = months.flatMap((period) =>
@@ -247,7 +317,7 @@ async function main(): Promise<void> {
   const [{ count }] = await asService.rows<{ count: string }>(
     sql`SELECT count(*)::text AS count FROM public.transactions WHERE household_id = ${household.id} AND dedupe_key LIKE 'dummy:%'`,
   )
-  console.log(`${count} transaksi dummy, ${budgetRows.length} anggaran, ${months.length} bulan (${months.join(', ')}).`)
+  console.log(`${count} transaksi dummy, ${budgetRows.length} anggaran, ${locationRows.length} titik tempat, ${months.length} bulan (${months.join(', ')}).`)
   process.exit(0)
 }
 
