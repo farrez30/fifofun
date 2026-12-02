@@ -86,7 +86,7 @@ export function QueueCard({ next, remaining, mapped, placing, onPlace, onSkip }:
               ]}
             />
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-1">
+          <div className="flex max-w-full flex-wrap items-center gap-1">
             <button
               id="taruh-berikutnya"
               type="button"

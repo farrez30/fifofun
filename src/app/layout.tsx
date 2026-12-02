@@ -104,7 +104,7 @@ export const metadata: Metadata = {
 
 /* systemGroupedBackground, both schemes. Named once because the viewport below
    and the manifest both have to say the same thing. */
-const CANVAS = { light: '#f2f2f7', dark: '#000000' } as const
+const CANVAS = { light: '#f3f5ef', dark: '#0b0e0c' } as const
 
 /**
  * The appearance this reader chose, or nothing if they never chose.

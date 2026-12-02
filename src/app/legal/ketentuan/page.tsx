@@ -21,7 +21,7 @@ export default async function TermsPage({ searchParams }: PageProps<'/legal/kete
   return (
     <LegalFrame dari={(await searchParams).dari}>
       <div>
-        <h1 className="text-xl font-semibold text-ink">Ketentuan Penggunaan</h1>
+        <h1 className="text-xl font-medium text-ink">Ketentuan Penggunaan</h1>
         <p className="mt-1 text-xs text-ink-faint">Terakhir diperbarui {UPDATED}</p>
       </div>
 

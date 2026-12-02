@@ -341,7 +341,7 @@ function Figure({
     <div>
       <p className="text-xs text-ink-faint">{label}</p>
       <p
-        className={`mt-1.5 tnum font-mono text-xl text-ink ${emphasis ? 'font-semibold' : ''}`}
+        className={`mt-1.5 tnum font-mono text-xl text-ink ${emphasis ? 'font-medium' : ''}`}
       >
         {value}
       </p>

@@ -130,8 +130,8 @@ function Line({
         </span>
       </div>
 
-      <div className="mt-2 h-1.5 bg-sunken">
-        <div className="h-full bg-accent" style={{ width: `${Math.min(100, share)}%` }} />
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken">
+        <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, share)}%` }} />
       </div>
     </>
   )

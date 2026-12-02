@@ -37,7 +37,7 @@ function Figures({ label, months, rows, total }: { label: string; months: string
           <div
             key={row.label}
             role="row"
-            className={`grid grid-cols-4 gap-x-2 py-2 text-sm tnum ${isTotal ? 'border-t border-line-strong font-semibold text-ink' : 'border-t border-line text-ink first-of-type:border-t-0'}`}
+            className={`grid grid-cols-4 gap-x-2 py-2 text-sm tnum ${isTotal ? 'border-t border-line-strong font-medium text-ink' : 'border-t border-line text-ink first-of-type:border-t-0'}`}
           >
             <span role="rowheader" className={`col-span-4 ${isTotal ? '' : 'font-medium'}`}>
               {row.label}
@@ -47,7 +47,7 @@ function Figures({ label, months, rows, total }: { label: string; months: string
                 {cell(value)}
               </span>
             ))}
-            <span role="cell" className="text-right font-semibold">
+            <span role="cell" className="text-right font-medium">
               {cell(row.average)}
             </span>
           </div>
@@ -149,7 +149,7 @@ export function SummaryView({ data }: { data: SummaryData }) {
         <dl className="squircle divide-y divide-line rounded-md border border-line bg-surface px-4">
           <div className="py-3">
             <dt className={NOTE}>Rata-rata</dt>
-            <dd className={`mt-1 text-2xl font-semibold tnum ${tone(report.remainder.average)}`}>
+            <dd className={`mt-1 text-2xl font-medium tnum ${tone(report.remainder.average)}`}>
               {money(report.remainder.average)}
             </dd>
           </div>
@@ -175,7 +175,7 @@ export function SummaryView({ data }: { data: SummaryData }) {
               <dd className="tnum text-ink">{money(pot.saved)}</dd>
             </div>
           ))}
-          <div className="flex items-baseline justify-between gap-4 py-3 font-semibold">
+          <div className="flex items-baseline justify-between gap-4 py-3 font-medium">
             <dt className="text-ink">Total</dt>
             <dd className="tnum text-ink">{money(potsTotal)}</dd>
           </div>

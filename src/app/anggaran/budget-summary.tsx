@@ -114,11 +114,12 @@ export function BudgetSummary({ plan, lines }: Props) {
       >
         <figcaption className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
           <span className="font-medium text-ink">Alokasi bulan ini</span>
-          {/* The one figure on the page set larger than the title (ADR 0007),
+          {/* A figure set larger than the title (ADR 0007), but not the verdict:
+              the kokpit above owns the one text-2xl on this page,
               on its own row while open so a phone keeps the toggle in reach. */}
           <span
             className={`tnum font-mono text-ink ${
-              compact ? '' : 'order-last basis-full text-2xl font-semibold'
+              compact ? '' : 'order-last basis-full text-xl font-medium'
             }`}
           >
             {formatIdr(total)}

@@ -58,9 +58,24 @@ komponen di dua skema warna. Slot high-contrast Apple adalah sumber yang benar
 untuk palet yang harus lolos. Tema gelap memakai nilai stok, yang memang sudah
 lolos.
 
-Aksennya tetap **systemTeal**, bukan systemBlue. systemBlue adalah default
-setiap antarmuka yang dibuat agar terlihat seperti iOS; teal satu-satunya hue
-yang membuat yang ini bisa dikenali.
+Arah visual diganti oleh ADR 0010 (2 Des 2026): kanvas hijau-hitam
+(`paper` #0b0e0c, `surface` #141a16), aksen **lime** #c8f53a di tema gelap dan
+**olive** #3f6b00 di tema terang. Nama token tidak berubah, jadi tombol, chip,
+dan batang ikut berganti warna tanpa disentuh. Teal dan systemBlue tidak dipakai
+lagi sebagai aksen; `under` tetap mint dan `over` tetap merah.
+
+**Kokpit dan amplop** (ADR 0010). Beranda dibuka dengan `KokpitPanel`
+(`components/kokpit.tsx`): cincin porsi anggaran terpakai, angka yang aman
+dipakai per hari untuk sisa bulan (`lib/ledger/kokpit.ts`, hanya untuk bulan
+berjalan), dan sampai empat amplop kategori, yang lewat anggaran di atas.
+Amplop adalah kartu datar ber-border dengan titik warna kategori di samping nama;
+angka sisanya memakai warna tinta, bukan hue kategori, supaya kontrasnya tidak
+bergantung hue pilihan rumah tangga. Batang hanya digambar untuk amplop yang
+lewat atau sudah terpakai 85% ke atas: batang di setiap kartu adalah tanda
+layar buatan AI (unslop), dan angkanya sudah menjawab. Angka vonis memakai
+bobot 500 (keputusan unslop 2 Des 2026), bukan 600. Lewat anggaran ditandai tanda minus, glyph,
+dan merah sekaligus. Angka vonis satu per layar adalah angka per hari itu.
+Catat membuka dengan Nominal sebesar angka vonis tepat di bawah arah uang.
 
 **Ruang.** Grid 4pt milik Tailwind sudah merupakan superset dari grid 8pt
 Apple, jadi `--spacing` tidak disentuh. Yang berubah aturannya: langkah genap
@@ -71,11 +86,15 @@ Tailwind sendiri, bukan lagi peran Dynamic Type:
 
 | Peran | Kelas |
 |---|---|
-| Judul halaman | `text-xl font-semibold` |
+| Judul halaman | `text-xl font-medium` |
 | Judul seksi, label form | `text-sm font-medium` |
 | Teks berjalan, baris daftar, sel tabel | `text-sm` |
 | Metadata, keterangan, header kolom, chip | `text-xs` (redup: `text-ink-muted`/`text-ink-faint`) |
-| Angka vonis, satu per layar | `text-2xl font-semibold` tabular |
+| Angka vonis, satu per layar | `text-2xl font-medium` tabular |
+
+Bobot hanya 400 dan 500 (ADR 0010, keputusan unslop 2 Des 2026): beda tingkat
+lewat ukuran dan warna, bukan bobot. `font-semibold` tidak dipakai lagi di
+`src/`.
 
 Angka mono ikut tangga yang sama: `text-xl` untuk figur biasa di kartu,
 `text-sm` di baris, dan hanya satu `text-2xl` per layar, yaitu angka yang

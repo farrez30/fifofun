@@ -100,7 +100,7 @@ export function GapPanel({
             <p className="text-xs text-ink-faint">
               {gap.closed ? 'Rencana ini sudah muat' : 'Kurang tiap bulan'}
             </p>
-            <p className="mt-1 tnum font-mono text-2xl font-semibold text-ink">
+            <p className="mt-1 tnum font-mono text-2xl font-medium text-ink">
               {formatIdr(gap.closed ? gap.surplus : gap.monthlyGap)}
             </p>
           </div>
@@ -298,7 +298,7 @@ function Pair({
     <div>
       <dt className="text-xs text-ink-faint">{label}</dt>
       <dd
-        className={`mt-1 tnum font-mono text-ink ${emphasis ? 'text-sm font-semibold' : 'text-sm'}`}
+        className={`mt-1 tnum font-mono text-ink ${emphasis ? 'text-sm font-medium' : 'text-sm'}`}
       >
         {value}
       </dd>

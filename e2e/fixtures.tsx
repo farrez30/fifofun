@@ -12,6 +12,8 @@ import { reviewReceivables } from '@/lib/ledger/receivables'
 import type { CashflowType, LedgerEntry } from '@/lib/ledger/types'
 import { CashflowChart } from '@/components/cashflow-chart'
 import { BudgetBullet } from '@/components/chart/budget-bullet'
+import { KokpitPanel } from '@/components/kokpit'
+import { buildKokpit } from '@/lib/ledger/kokpit'
 import { CrunchTimeline } from '@/components/chart/crunch-timeline'
 import { FoldedCategories, Sankey } from '@/components/chart/sankey'
 import { BalanceTrend } from '@/components/chart/balance-trend'
@@ -1927,6 +1929,37 @@ ${description}`,
       series={SERIES}
       entries={DETAIL_ROWS}
       look={(name) => ({ hue: categoryHue({ name, hue: null }), icon: null })}
+    />
+  ),
+  // Mid-month, a set budget, one envelope over: the home screen's first answer.
+  kokpit: (
+    <KokpitPanel
+      kokpit={buildKokpit(
+        '2026-07',
+        MANUAL_REVIEW.totalBudget,
+        MANUAL_REVIEW.totalActual,
+        new Date('2026-07-15T05:00:00Z'),
+      )}
+      review={MANUAL_REVIEW}
+      hueOf={(name) => categoryHue({ name, hue: null })}
+      moreHref="/anggaran?bulan=2026-07"
+      limit={2}
+    />
+  ),
+  'kokpit-lewat': (
+    <KokpitPanel
+      kokpit={buildKokpit('2026-07', OVERCOMMITTED.totalBudget, idr('9.000.000,00'), new Date('2026-07-15T05:00:00Z'))}
+      review={OVERCOMMITTED}
+      hueOf={(name) => categoryHue({ name, hue: null })}
+      moreHref="/anggaran?bulan=2026-07"
+    />
+  ),
+  'kokpit-kosong': (
+    <KokpitPanel
+      kokpit={buildKokpit('2026-07', 0n, 0n, new Date('2026-07-15T05:00:00Z'))}
+      review={reviewBudget('2026-07', {}, {}, 'manual')}
+      hueOf={() => 0}
+      moreHref="/anggaran?bulan=2026-07"
     />
   ),
   'budget-derived': <BudgetBullet review={DERIVED_REVIEW} caption="Per kategori" />,

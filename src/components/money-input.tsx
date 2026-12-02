@@ -33,7 +33,11 @@ interface MoneyInputProps {
   name?: string
   /** Accept a comma and up to two decimals. Off by default: nobody budgets in sen. */
   decimals?: boolean
-  size?: 'md' | 'sm'
+  /**
+   * `hero` is the figure a screen exists to take (Catat): the verdict size,
+   * 24px, so what was typed can be checked from arm's length.
+   */
+  size?: 'md' | 'sm' | 'hero'
   /** Keep the label for screen readers only, for a field inside a dense row. */
   hideLabel?: boolean
   className?: string
@@ -71,6 +75,7 @@ export function MoneyInput({
   }
 
   const compact = size === 'sm'
+  const hero = size === 'hero'
 
   return (
     <div className={`space-y-1.5 ${className}`}>
@@ -90,9 +95,9 @@ export function MoneyInput({
           shows up on the one surface nobody checked. Moving it a rung answers
           both the number and the meaning.
         */
-          className={`pointer-events-none absolute inset-y-0 flex items-center font-mono ${CONTROL_TEXT} text-ink-muted ${
-            compact ? 'left-1.5 sm:left-2' : 'left-3'
-          }`}
+          className={`pointer-events-none absolute inset-y-0 flex items-center font-mono ${
+            hero ? 'left-4 text-xl' : CONTROL_TEXT
+          } text-ink-muted ${compact ? 'left-1.5 sm:left-2' : hero ? '' : 'left-3'}`}
         >
           Rp
         </span>
@@ -114,8 +119,16 @@ export function MoneyInput({
             one, and `tnum font-mono` is on this field precisely so figures can
             be checked by eye.
           */
-          className={`${CONTROL} tnum font-mono ${
-            compact ? 'h-11 w-full pl-7 pr-2 sm:h-10 sm:w-36 sm:pl-8 sm:pr-3' : 'pl-10'
+          className={`${
+            hero
+              ? 'h-16 w-full rounded-sm border border-transparent bg-fill-tertiary pl-14 pr-4 text-2xl font-medium text-ink transition-colors duration-150 placeholder:text-ink-faint focus:border-accent focus:bg-surface'
+              : CONTROL
+          } tnum font-mono ${
+            compact
+              ? 'h-11 w-full pl-7 pr-2 sm:h-10 sm:w-36 sm:pl-8 sm:pr-3'
+              : hero
+                ? ''
+                : 'pl-10'
           }`}
           placeholder="0"
         />

@@ -8,7 +8,7 @@ export default function NotFound() {
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6 py-10">
       <main id="main">
         <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">FiFoFun</p>
-        <h1 className="mt-3 text-xl font-semibold text-ink">
+        <h1 className="mt-3 text-xl font-medium text-ink">
           Halaman ini tidak ada
         </h1>
         <p className="mt-3 text-sm text-ink-muted">

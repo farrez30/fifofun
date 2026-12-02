@@ -46,7 +46,7 @@ export function Unavailable({
         thing twice before reaching the sentence that actually helps.
       */}
       <Glyph aria-hidden="true" weight="light" className="mx-auto size-10 text-ink-faint" />
-      <Title className="mt-3 text-sm font-semibold text-ink">{title}</Title>
+      <Title className="mt-3 text-sm font-medium text-ink">{title}</Title>
       <div className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{children}</div>
       {action ? <div className="mt-5">{action}</div> : null}
     </div>

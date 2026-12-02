@@ -118,7 +118,7 @@ export function FundsPanel({ review, idOf, caption, income, asOf }: Props) {
         ) : null}
 
         {/* The page's one verdict figure (ADR 0007). */}
-        <p className="mt-3 tnum font-mono text-2xl font-semibold text-ink">
+        <p className="mt-3 tnum font-mono text-2xl font-medium text-ink">
           {formatIdr(totalSaved)}
         </p>
         <div className="mt-1 flex items-center gap-1">
