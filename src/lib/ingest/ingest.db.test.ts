@@ -149,6 +149,15 @@ describe('writing money items', () => {
     expect(row).toMatchObject({ category_id: listrik, cashflow: 'bills', needs_review: true })
   })
 
+  it('turns the Agent OS hint into a first guess when no rule matched, still for review', async () => {
+    await run(money({ category_hint: 'Food' }), money({ category_hint: 'Unknown', ref: 'MDR-hint-none-01' }))
+    const rows = await emailRows()
+    expect(rows.map((r) => [r.category_id, r.needs_review])).toEqual([
+      [makan, true],
+      [null, true],
+    ])
+  })
+
   it('records income on the destination side', async () => {
     await run(money({ kind: 'income', merchant: 'PT CONTOH', note: 'gaji' }))
     const [row] = await emailRows()

@@ -42,6 +42,8 @@ interface Context {
   accounts: NamedAccount[]
   rules: Rule[]
   transferCategoryId: string | null
+  /** Leaf spending and bills categories by lower-case name, for Agent OS's hint. */
+  outgoing: Map<string, { id: string; cashflow: CashflowType }>
   now: number
 }
 
@@ -56,6 +58,31 @@ function describe(item: MoneyItem): { description: string; raw: string } {
   const description = who || note || `Transaksi ${item.source.toUpperCase()}`
   const raw = [who, note].filter(Boolean).join(' - ') || description
   return { description, raw }
+}
+
+/*
+  Agent OS guesses in its own eleven words (Food, Groceries, Bills). The
+  household's names differ, so each hint lists the names it may mean, most
+  likely first; the first one the household actually has wins. This is only
+  ever a first guess: the row stays in review and the question still asks.
+*/
+const HINT_NAMES: Record<string, string[]> = {
+  food: ['makan/minum', 'makan', 'jajan', 'makanan'],
+  groceries: ['belanja harian', 'kebutuhan rumah', 'groceries'],
+  transport: ['bensin', 'transportasi', 'transport'],
+  bills: ['tagihan', 'listrik', 'internet', 'pulsa'],
+  subscriptions: ['langganan', 'subscriptions', 'google workspace'],
+  shopping: ['belanja online', 'belanja'],
+  health: ['kesehatan', 'obat'],
+  services: ['barbershop & salon', 'jasa', 'laundry'],
+}
+
+function hintedCategory(ctx: Context, hint: string | undefined): { id: string; cashflow: CashflowType } | null {
+  for (const name of HINT_NAMES[(hint ?? '').toLowerCase()] ?? []) {
+    const found = ctx.outgoing.get(name)
+    if (found) return found
+  }
+  return null
 }
 
 async function loadContext(db: Scope, householdId: string, now: number): Promise<Context> {
@@ -88,7 +115,13 @@ async function loadContext(db: Scope, householdId: string, now: number): Promise
       AND NOT EXISTS (SELECT 1 FROM public.categories k WHERE k.parent_id = categories.id)
     ORDER BY sort_order, name LIMIT 1`)
 
-  return { householdId, accounts, rules, transferCategoryId: transfer?.id ?? null, now }
+  const leaves = await db.rows<{ id: string; name: string; cashflow: CashflowType }>(sql`
+    SELECT c.id, c.name, c.cashflow FROM public.categories c
+    WHERE c.household_id = ${householdId} AND c.archived_at IS NULL AND c.cashflow IN ('spending', 'bills')
+      AND NOT EXISTS (SELECT 1 FROM public.categories k WHERE k.parent_id = c.id AND k.archived_at IS NULL)`)
+  const outgoing = new Map(leaves.map((c) => [c.name.toLowerCase(), { id: c.id, cashflow: c.cashflow }]))
+
+  return { householdId, accounts, rules, transferCategoryId: transfer?.id ?? null, outgoing, now }
 }
 
 /**
@@ -181,6 +214,12 @@ async function writeMoney(db: Scope, ctx: Context, index: number, item: MoneyIte
     if (rule && rule.categoryId && (rule.cashflow === null || ruleAgreesWithDirection(rule.cashflow, cashflow))) {
       categoryId = rule.categoryId
       if (rule.cashflow) cashflow = rule.cashflow
+    } else if (item.kind === 'expense') {
+      const hinted = hintedCategory(ctx, item.category_hint)
+      if (hinted) {
+        categoryId = hinted.id
+        cashflow = hinted.cashflow
+      }
     }
   }
 
