@@ -210,7 +210,7 @@ test.describe('ringkasan alokasi anggaran', () => {
     const summary = await page.locator('figure').first().innerText()
 
     expect(await page.locator('[data-summary-periodic]').count()).toBe(0)
-    expect(summary).toContain('Belum ada pos yang polanya tahunan')
+    expect(summary).toContain('Belum ada biaya tahunan di catatanmu')
   })
 })
 

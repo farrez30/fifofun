@@ -380,9 +380,9 @@ export function BudgetSummary({ plan, lines }: Props) {
                 answer is that the ledger has not shown a yearly rhythm yet.
               */
               <p className="mt-2 border-t border-line pt-2 text-xs text-ink-muted">
-                Belum ada pos yang polanya tahunan di catatanmu. Begitu satu biaya muncul dua kali
-                dengan jarak beberapa bulan, misalnya pajak kendaraan atau premi asuransi, angka
-                sisihan per bulannya akan muncul di sini.
+                Belum ada biaya tahunan di catatanmu. Kalau satu biaya muncul dua kali dengan jarak
+                beberapa bulan, misalnya pajak kendaraan atau premi asuransi, sisihan per bulannya
+                muncul di sini.
               </p>
             ) : null}
           </>

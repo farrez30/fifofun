@@ -50,6 +50,9 @@ interface Props {
   Only here, where the colour says which side is chosen; an amount elsewhere
   is never coloured by its direction alone.
 */
+/* Five chips fit two rows on a phone; past that the rest fold away. */
+const SHOWN = 5
+
 const DIRECTION_CHOICES: { value: Direction; label: string; picked: string }[] = [
   { value: 'out', label: 'Keluar', picked: 'has-checked:border-over has-checked:bg-over-wash' },
   { value: 'in', label: 'Masuk', picked: 'has-checked:border-under has-checked:bg-under-wash' },
@@ -157,12 +160,13 @@ export function EntryForm({ accounts, categories, defaults, entryKey }: Props) {
           rather than submitted against a cashflow that cannot hold it. */}
       {direction === 'neither' ? (
         <div key="transfer" className="space-y-4">
-          <AccountChips name="fromAccountId" legend="Dari akun" accounts={accounts} />
+          <AccountChips name="fromAccountId" legend="Dari akun" accounts={accounts} showFirst={SHOWN} />
           <AccountChips
             name="toAccountId"
             legend="Ke akun"
             accounts={accounts}
             defaultValue={accounts[1]?.id}
+            showFirst={SHOWN}
           />
         </div>
       ) : (
@@ -171,6 +175,7 @@ export function EntryForm({ accounts, categories, defaults, entryKey }: Props) {
           name="accountId"
           legend={direction === 'in' ? 'Ke akun' : 'Dari akun'}
           accounts={accounts}
+          showFirst={SHOWN}
         />
       )}
 
