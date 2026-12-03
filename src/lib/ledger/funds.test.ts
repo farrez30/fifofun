@@ -52,6 +52,39 @@ const LEDGER = [
   row('2026-02', 'Tabungan', idr('500.000,00'), 'invest_savings'),
 ]
 
+describe('reviewFunds ordering', () => {
+  // Everything is measured from March 2026, the last month the ledger reaches.
+  const POTS: FundCategory[] = [
+    { name: 'Far and huge', cashflow: 'financial_goal', openingBalance: 0n, target: idr('300.000.000,00'), targetMonth: '2032-12' },
+    { name: 'Near and small', cashflow: 'financial_goal', openingBalance: 0n, target: idr('10.000.000,00'), targetMonth: '2026-06' },
+    { name: 'On track', cashflow: 'financial_goal', openingBalance: 0n, target: idr('3.000.000,00'), targetMonth: '2027-03' },
+    { name: 'No target', cashflow: 'invest_savings', openingBalance: 0n, target: null, targetMonth: null },
+  ]
+  const FED = [
+    row('2026-02', 'On track', idr('2.900.000,00'), 'financial_goal'),
+    row('2026-03', 'Far and huge', idr('1.000.000,00'), 'financial_goal'),
+    row('2026-03', 'Near and small', idr('1.000.000,00'), 'financial_goal'),
+    row('2026-03', 'No target', idr('1.000.000,00'), 'invest_savings'),
+  ]
+
+  it('puts the deadline that is missed soonest first, not the biggest gap', () => {
+    const names = reviewFunds(FED, POTS).funds.map((fund) => fund.name)
+    expect(names).toEqual(['Near and small', 'Far and huge', 'On track', 'No target'])
+  })
+
+  it('breaks a tie on the deadline by the bigger gap, then by name', () => {
+    const tied: FundCategory[] = [
+      { name: 'B small', cashflow: 'financial_goal', openingBalance: 0n, target: idr('5.000.000,00'), targetMonth: '2026-06' },
+      { name: 'A big', cashflow: 'financial_goal', openingBalance: 0n, target: idr('9.000.000,00'), targetMonth: '2026-06' },
+    ]
+    const names = reviewFunds(
+      [row('2026-03', 'A big', idr('100.000,00'), 'financial_goal'), row('2026-03', 'B small', idr('100.000,00'), 'financial_goal')],
+      tied,
+    ).funds.map((fund) => fund.name)
+    expect(names).toEqual(['A big', 'B small'])
+  })
+})
+
 describe('reviewFunds', () => {
   it('counts what went in and what came back out', () => {
     const review = reviewFunds(

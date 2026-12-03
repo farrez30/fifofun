@@ -220,31 +220,16 @@ function Row({
       </p>
 
       {/*
-        The same pot in four monthly figures, because the decision is a
-        comparison between them and a sentence makes a reader hold two of them
-        in their head to do it. What is not known is printed as not known: a
-        dash would read as zero, and zero is a different fact.
+        What the sentence above does not already say. It names the rate that
+        counts (the planned one, else the usual one) and what is needed, so those
+        are not repeated here. This line adds the date, and the usual rate only
+        where a plan exists to compare it with. What is not known is printed as
+        not known: a dash would read as zero, and zero is a different fact.
       */}
-      <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
-        <Figure
-          label="Biasanya"
-          value={fund.monthlyRate > 0n ? `${formatIdrCompact(fund.monthlyRate)} / bln` : null}
-          unknown="belum ada setoran"
-        />
-        <Figure
-          label="Direncanakan"
-          value={
-            fund.plannedMonthly !== null ? `${formatIdrCompact(fund.plannedMonthly)} / bln` : null
-          }
-          unknown="belum ditentukan"
-        />
-        <Figure
-          label="Perlu"
-          value={
-            fund.neededPerMonth !== null ? `${formatIdrCompact(fund.neededPerMonth)} / bln` : null
-          }
-          unknown="tanpa tenggat"
-        />
+      <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        {fund.plannedMonthly !== null && fund.monthlyRate > 0n ? (
+          <Figure label="Biasanya" value={`${formatIdrCompact(fund.monthlyRate)} / bln`} unknown="" />
+        ) : null}
         <Figure
           label="Sampai"
           value={
@@ -291,7 +276,7 @@ function Figure({
   unknown: string
 }) {
   return (
-    <div>
+    <div className="flex gap-1.5">
       <dt className="text-ink-faint">{label}</dt>
       <dd className={value === null ? 'text-ink-faint' : 'tnum font-mono text-ink'}>
         {value ?? unknown}

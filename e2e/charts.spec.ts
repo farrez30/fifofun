@@ -1501,7 +1501,7 @@ test.describe('pos dana, dari arah setoran', () => {
     const house = page.locator('li', { hasText: 'Dana Rumah' }).first()
 
     // Twenty percent of Rp10 juta, which nobody typed as an amount anywhere.
-    await expect(house).toContainText('Rp2jt / bln')
+    await expect(house).toContainText('Direncanakan Rp2jt per bulan')
   })
 
   test('prints what it does not know rather than a dash', async ({ page }) => {
@@ -1510,13 +1510,21 @@ test.describe('pos dana, dari arah setoran', () => {
     const figures = await savings.locator('dd').allInnerTexts()
 
     /*
-      A pot with no target and no plan has three unknowns and one fact. A dash
-      in any of those slots reads as zero, and zero is a different claim: it
-      would say a deadline exists and needs nothing paid into it.
+      A pot with no target and no plan knows nothing about when it arrives. A
+      dash in that slot reads as zero, and zero is a different claim: it would
+      say a date exists and is already behind us. Only the date is listed now;
+      the rates live in the sentence above it.
     */
-    expect(figures).toContain('belum ditentukan')
-    expect(figures).toContain('tanpa tenggat')
-    expect(figures).toContain('belum bisa dihitung')
+    expect(figures).toEqual(['belum bisa dihitung'])
+  })
+
+  test('lists the usual rate only where a plan exists to compare it with', async ({ page }) => {
+    await open(page, 'funds-planned')
+    const withPlan = page.locator('li', { hasText: 'Dana Menikah' }).first()
+    await expect(withPlan.locator('dt', { hasText: 'Biasanya' })).toHaveCount(1)
+
+    const noPlan = page.locator('li', { hasText: 'Tabungan' }).first()
+    await expect(noPlan.locator('dt', { hasText: 'Biasanya' })).toHaveCount(0)
   })
 
   test('offers both ends of the same goal, one at a time', async ({ page }) => {
