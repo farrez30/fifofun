@@ -9,6 +9,7 @@ import { directionOf } from '@/lib/ledger/direction'
 import { formatIdr } from '@/lib/money'
 import { getAccounts, getCategories, getHousehold, getManualEntries } from '@/lib/queries/household'
 import { getUser } from '@/lib/auth/session'
+import { rankByUse } from './account-use'
 import { EntryForm } from './entry-form'
 import { RecentEntries, type RecentEntry } from './recent-entries'
 import { EntrySkeleton } from './skeleton'
@@ -60,7 +61,7 @@ async function Entry() {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="space-y-8">
         <EntryForm
-          accounts={accounts.map((account) => ({
+          accounts={rankByUse(accounts, manual.rows).map((account) => ({
             id: account.id,
             name: account.name,
             kind: account.kind,

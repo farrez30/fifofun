@@ -49,40 +49,71 @@ export function AccountChips({
   legend,
   accounts,
   defaultValue,
+  showFirst,
 }: {
   name: string
   legend: string
   accounts: AccountOption[]
   defaultValue?: string
+  /**
+   * How many chips stand in the row before the rest fold into "Akun lain".
+   * Callers pass accounts already ordered by use. Folded chips are still part
+   * of the form, so a pick made inside the fold is submitted as usual. Left
+   * unset, or with only one more account than fits, everything shows: a fold
+   * that hides a single chip costs a tap and saves nothing.
+   */
+  showFirst?: number
 }) {
+  const fold = showFirst !== undefined && accounts.length > showFirst + 1
+  const chips = accounts.map((account, index) => (
+    <Chip
+      key={account.id}
+      account={account}
+      name={name}
+      checked={defaultValue ? account.id === defaultValue : index === 0}
+    />
+  ))
+
   return (
     <fieldset>
       <legend className="text-sm font-medium text-ink">
         {legend}
       </legend>
-      <div className="mt-1.5 flex flex-wrap gap-2">
-        {accounts.map((account, index) => {
-          const brand = account.color
-            ? ({ '--brand': account.color, '--brand-ink': inkOn(account.color) } as CSSProperties)
-            : undefined
-          return (
-            <label
-              key={account.id}
-              style={brand}
-              className={`${CHIP} ${brand ? PICKED_BRAND : PICKED_ACCENT}`}
-            >
-              <input
-                type="radio"
-                name={name}
-                value={account.id}
-                defaultChecked={defaultValue ? account.id === defaultValue : index === 0}
-                className={`${CHIP_RADIO} ${brand ? 'accent-[var(--brand-ink)]' : 'accent-[var(--color-accent)]'}`}
-              />
-              <AccountMark name={account.name} kind={account.kind} logo={account.logoUrl} />
-            </label>
-          )
-        })}
-      </div>
+      <div className="mt-1.5 flex flex-wrap gap-2">{fold ? chips.slice(0, showFirst) : chips}</div>
+      {fold ? (
+        <details className="mt-2">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-accent underline underline-offset-2">
+            Akun lain ({accounts.length - showFirst})
+          </summary>
+          <div className="mt-1 flex flex-wrap gap-2">{chips.slice(showFirst)}</div>
+        </details>
+      ) : null}
     </fieldset>
+  )
+}
+
+function Chip({
+  account,
+  name,
+  checked,
+}: {
+  account: AccountOption
+  name: string
+  checked: boolean
+}) {
+  const brand = account.color
+    ? ({ '--brand': account.color, '--brand-ink': inkOn(account.color) } as CSSProperties)
+    : undefined
+  return (
+    <label style={brand} className={`${CHIP} ${brand ? PICKED_BRAND : PICKED_ACCENT}`}>
+      <input
+        type="radio"
+        name={name}
+        value={account.id}
+        defaultChecked={checked}
+        className={`${CHIP_RADIO} ${brand ? 'accent-[var(--brand-ink)]' : 'accent-[var(--color-accent)]'}`}
+      />
+      <AccountMark name={account.name} kind={account.kind} logo={account.logoUrl} />
+    </label>
   )
 }
