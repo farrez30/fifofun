@@ -1,7 +1,7 @@
 # Pindah stack atau tidak, plus audit unslop
 
-Tanggal: 4 Des 2026. Status: **menunggu pilihan Farrez.** Kode tidak dipindah
-sebelum ada pilihan dan ADR.
+Tanggal: 4 Des 2026. Status: **diputuskan 4 Des 2026, A+E** (ADR 0011). Kode dikerjakan
+sesudah ADR, bertahap lewat PR (bagian 7).
 
 Pertanyaan Farrez (3 Des 2026): "bisakah kamu ubah fifofun dan d-day ke rust
 atau rust+laravel dan svelte atau best practice yg ada?" lalu "unslop juga".
