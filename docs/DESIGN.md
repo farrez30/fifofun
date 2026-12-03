@@ -62,7 +62,9 @@ Arah visual diganti oleh ADR 0010 (2 Des 2026): kanvas hijau-hitam
 (`paper` #0b0e0c, `surface` #141a16), aksen **lime** #c8f53a di tema gelap dan
 **olive** #3f6b00 di tema terang. Nama token tidak berubah, jadi tombol, chip,
 dan batang ikut berganti warna tanpa disentuh. Teal dan systemBlue tidak dipakai
-lagi sebagai aksen; `under` tetap mint dan `over` tetap merah.
+lagi sebagai aksen; `over` tetap merah. Sejak ADR 0012 (4 Des 2026) `under` sama
+dengan aksen, jadi app hanya punya satu hijau, dan setiap angka berwarna `under`
+wajib membawa tanda + atau glyph.
 
 **Kokpit dan amplop** (ADR 0010). Beranda dibuka dengan `KokpitPanel`
 (`components/kokpit.tsx`): cincin porsi anggaran terpakai, angka yang aman
@@ -167,7 +169,10 @@ adalah klaim tentang berapa banyak yang boleh muncul bersama: tepat satu
 `BUTTON_PRIMARY`, paling banyak satu `BUTTON_TINTED` di dekatnya, dan
 `BUTTON_QUIET` serta `BUTTON_PLAIN` sebanyak yang dibutuhkan layar.
 
-Bentuknya kapsul, yang dijadikan default oleh iOS 26.
+Bentuknya persegi dengan sudut 10 px (`--radius-md`), sama dengan kolom isian
+dan kartu. Sampai Des 2026 bentuknya kapsul ala iOS 26, tapi kapsul di samping
+kartu bersudut terlihat dari dua bahasa bentuk. Kapsul sekarang hanya untuk
+segmented control.
 
 **Field teks adalah fill, bukan border.** Itu wujud field di iOS, dan itu juga
 yang menahan form berisi delapan field terbaca sebagai delapan kotak.
