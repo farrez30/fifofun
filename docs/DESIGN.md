@@ -352,7 +352,16 @@ diketik tidak hilang oleh navigasi, dan dock Titik berangkat tetap di atas
 semua segmen karena semuanya dihitung darinya. Saringan Peta dan Laporan
 dilipat di setiap kunjungan, dengan satu baris ringkasan yang menyebut
 saringan yang aktif; terbuka, form tujuh kolom itu adalah layar HP pertama di
-setiap segmen. Ringkasan (beranda) sengaja tetap satu gulir.
+setiap segmen.
+
+Ringkasan (beranda) dulu sengaja satu gulir. Sejak 4 Des 2026 (riset
+`2026-12-04-pindah-stack-dan-audit-unslop.md`, temuan U6) bagian atasnya tetap,
+yaitu Kokpit, empat angka bulan, dan Perlu perhatian, karena itu jawaban "boleh
+belanja?". Sisanya empat segmen di bawahnya (Uang, Anggaran, Tren, Transaksi)
+lewat `SegmentNav` dan `?bagian=`, dan server hanya merender segmen yang
+terbuka, seperti Pengaturan, bukan seperti Laporan. Ini satu-satunya halaman
+yang segmennya tidak di bawah judul. Alasannya ukuran: satu gulir di produksi
+berarti 1 MB HTML dan 12 layar HP, padahal yang dibaca biasanya satu bagian.
 
 Daftar yang bisa ratusan baris dipaginasi dua puluh per halaman (`lib/paging.ts`,
 `components/pager.tsx`) dan tidak pernah dibentangkan seluruhnya: transaksi
