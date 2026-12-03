@@ -46,6 +46,8 @@ hapus kuncinya dari berkas.
 | `TELEGRAM_WEBHOOK_SECRET` | Production | string acak panjang buatan sendiri |
 | `TELEGRAM_ALLOWED_CHAT_IDS` | Production | id chat yang boleh menulis, dipisah koma |
 | `TELEGRAM_HOUSEHOLD_ID` | Production | uuid rumah tangga tujuan bot |
+| `INGEST_TOKEN_SHA256` | Production | sha256 (hex) token Agent OS untuk `/api/impor/email`; tokennya sendiri hanya di ayam-pod ([ADR 0012](decisions/0012-bank-emails-pushed-by-agent-os.md)) |
+| `INGEST_HOUSEHOLD_ID` | Production | uuid rumah tangga tujuan mutasi dari email, sama dengan `TELEGRAM_HOUSEHOLD_ID` |
 
 Tiga hal yang mudah salah di tabel ini.
 
@@ -63,6 +65,13 @@ allowlist-lah yang berdiri antara URL publik dan baris orang lain. Setel
 keempatnya, atau kosongkan keempatnya: tanpa `TELEGRAM_WEBHOOK_SECRET`
 endpoint-nya menolak semua permintaan dengan 503, yang memang perilaku yang
 diinginkan.
+
+**Mutasi dari email butuh bot Telegram untuk bertanya.** Tanpa empat variabel
+Telegram, `/api/impor/email` tetap menyimpan baris (masuk Tinjau), hanya tidak
+ada yang ditanyakan. Tanpa `INGEST_TOKEN_SHA256` atau `INGEST_HOUSEHOLD_ID`,
+ketiga endpoint Agent OS menolak dengan 401 atau 503. Webhook bot harus
+menerima `callback_query` (tombol), jadi `allowed_updates` di `setWebhook`
+berisi `message` dan `callback_query`.
 
 **`BETTER_AUTH_URL` tidak harus sama dengan URL yang dibuka orang.** Tidak ada
 route `/api/auth` di app ini; masuk dan keluar lewat server action di
@@ -252,7 +261,7 @@ kode undangan dan langsung bisa masuk.
 **Telegram.** Webhook menunjuk domain lama sampai didaftarkan ulang:
 
 ```bash
-curl -F "url=https://DOMAIN-KAMU/api/telegram" -F "secret_token=NILAI_SECRET" https://api.telegram.org/botTOKEN/setWebhook
+curl -F "url=https://DOMAIN-KAMU/api/telegram" -F "secret_token=NILAI_SECRET"   -F 'allowed_updates=["message","callback_query"]' https://api.telegram.org/botTOKEN/setWebhook
 ```
 
 **Service worker.** `next.config.ts` menyajikan `/sw.js` dengan

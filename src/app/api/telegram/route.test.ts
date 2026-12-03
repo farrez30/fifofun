@@ -318,3 +318,32 @@ describe('malformed input', () => {
     expect(written()).toEqual([])
   })
 })
+
+describe('buttons (ADR 0012)', () => {
+  const PROMPT = 'Pyoc5bZNTn-KmwwdLj9KWw'
+  const tap = (data: string, chatId = CHAT) => ({
+    callback_query: { id: 'cb-1', data, message: { message_id: 7, chat: { id: chatId } } },
+  })
+  const sentMethods = () =>
+    (fetch as unknown as { mock: { calls: [string][] } }).mock.calls.map(([url]) => url.split('/').pop())
+
+  it('ignores a tap from a chat that is not on the list, without touching the database', async () => {
+    const response = await POST(request(tap(`s:${PROMPT}`, 111222333)))
+    expect(response.status).toBe(200)
+    expect(stub.calls).toEqual([])
+    expect(sentMethods()).toEqual([])
+  })
+
+  it('only clears the spinner for data it did not write', async () => {
+    const response = await POST(request(tap('anything-else')))
+    expect(response.status).toBe(200)
+    expect(stub.calls).toEqual([])
+    expect(sentMethods()).toEqual(['answerCallbackQuery'])
+  })
+
+  it('still answers 200 when the database fails, so Telegram does not redeliver', async () => {
+    failing = 'insert'
+    const response = await POST(request(tap(`s:${PROMPT}`)))
+    expect(response.status).toBe(200)
+  })
+})

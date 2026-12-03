@@ -4,6 +4,8 @@ import { importsTag, rulesTag, txTag } from '@/lib/queries/tags'
 import { formatIdr } from '@/lib/money'
 import { toJakartaInstant } from '@/lib/datetime'
 import { findLikelyDuplicates } from '@/lib/ledger/conflicts'
+import { foldEmailTwins } from '@/lib/ingest/fold'
+import { attachDetails } from '@/lib/ingest/write'
 import { ruleAgreesWithDirection } from '@/lib/ledger/direction'
 import { firstMatch, type Rule } from '@/lib/ledger/rules'
 import { DEFAULT_CATEGORY_BY_KIND } from '@/lib/ledger/seed-data'
@@ -518,6 +520,19 @@ export async function importStatement(formData: FormData): Promise<ImportReport>
       the wall-clock of a separate round trip per row, and neither failing
       changes what already landed in the ledger above.
     */
+    /*
+      Emailed rows (ADR 0012) this statement now proves are folded into it
+      first, so what is left for the duplicate pairing below is only what was
+      not clear enough to fold. Receipts waiting for a row get another look.
+      Both are best effort for the same reason as the pairing: the statement
+      itself is already safely written.
+    */
+    const folded = await foldEmailTwins(db, household.id, written).catch((foldError) => {
+      console.error('[impor] gagal menggabungkan baris email', foldError instanceof Error ? foldError.name : 'unknown')
+      return 0
+    })
+    await attachDetails(db, household.id).catch(() => 0)
+
     const [duplicatesSuspected] = await Promise.all([
       linkSuspectedDuplicates(db, household.id, header, written, inserted),
       updateRuleHitCounts(db, rules, ruleHits),
@@ -535,7 +550,7 @@ export async function importStatement(formData: FormData): Promise<ImportReport>
       ok: true,
       filename: file.name,
       duplicatesSuspected,
-      message: `${inserted} transaksi masuk, dan saldonya cocok sampai ke sen terakhir.`,
+      message: `${inserted} transaksi masuk, dan saldonya cocok sampai ke sen terakhir.${folded > 0 ? ` ${folded} transaksi dari email ikut digabung ke barisnya.` : ''}`,
       detail:
         walletCoverage.seen > 0 && walletCoverage.matchedOwn === 0
           ? `Ada ${walletCoverage.seen} pembayaran ke e-wallet yang tidak dikenali sebagai top-up milikmu sendiri, jadi semuanya tercatat sebagai pengeluaran. Isi nomor telepon e-walletmu di Pengaturan, pada akun yang memegang kunci impor mandiri, agar tidak menggelembungkan pengeluaran.`
@@ -597,7 +612,7 @@ async function linkSuspectedDuplicates(
   const manualRows = await db
     .rows(sql`
       SELECT id, occurred_at, amount, from_account_id, to_account_id FROM public.transactions
-      WHERE household_id = ${householdId} AND source = 'manual'
+      WHERE household_id = ${householdId} AND source IN ('manual', 'email')
         AND deleted_at IS NULL AND duplicate_of IS NULL
         AND occurred_at >= ${from.toISOString()} AND occurred_at <= ${to.toISOString()}`)
     .catch((): Row[] => [])

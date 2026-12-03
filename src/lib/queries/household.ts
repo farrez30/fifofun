@@ -705,6 +705,8 @@ export interface TransactionDetail {
   fees: TransactionRow[]
   /** The row this one is a part of, when it is a child. */
   parent: { id: string; description: string; amount: bigint } | null
+  /** Receipts from email that describe this row (ADR 0012): Flip, PLN, e-receipts, Shopee. */
+  receipts: { source: string; title: string; body: string | null }[]
 }
 
 /**
@@ -778,7 +780,15 @@ export async function getTransaction(
     }
   }
 
-  return { row: detail, children, fees, parent }
+  // Best effort like the rest of this read: a missing receipt hides a detail, not the row.
+  const receipts = await db
+    .rows<{ source: string; title: string; body: string | null }>(sql`
+      SELECT source, title, body FROM public.transaction_details
+      WHERE household_id = ${householdId} AND transaction_id = ${id}
+      ORDER BY occurred_at`)
+    .catch(() => [])
+
+  return { row: detail, children, fees, parent, receipts }
 }
 
 /**
@@ -863,7 +873,7 @@ export async function getSuspectedDuplicates(householdId: string): Promise<Dupli
       SELECT ${DUPLICATE_COLUMNS}
       FROM ${TRANSACTIONS}
       WHERE t.household_id = ${householdId}
-        AND t.source = 'manual'
+        AND t.source IN ('manual', 'email')
         AND t.deleted_at IS NULL
         AND t.duplicate_of IS NOT NULL
       ORDER BY t.occurred_at DESC

@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "about": "Shared fixture for POST /api/impor/email (FiFoFun ADR 0012, ayam-pod ADR 0004). The same file lives in farrez30/fifofun (src/lib/ingest) and farrez30/ayam-pod (web/src/lib/server). Every valid item except the failed one is what Agent OS sends for a matching finance_tx row. Names and numbers are invented.",
+  "valid": [
+    {
+      "source": "mandiri",
+      "ref": "MDR-702611272213571827",
+      "ts": 1796397180000,
+      "kind": "expense",
+      "amount": 401750,
+      "merchant": "WARUNG CONTOH",
+      "note": "makan siang",
+      "category_hint": "Food",
+      "status": "ok"
+    },
+    {
+      "source": "mandiri",
+      "ref": "MDR-20261128BMRIIDJA010O0224132961",
+      "ts": 1796456220000,
+      "kind": "transfer",
+      "amount": 500000,
+      "merchant": "GoPay",
+      "note": "Top-up",
+      "to_hint": "GoPay",
+      "status": "ok"
+    },
+    {
+      "source": "mandiri",
+      "ref": "MDR-2611280001",
+      "ts": 1796456220000,
+      "kind": "transfer",
+      "amount": 1000000,
+      "merchant": "PEMILIK CONTOH",
+      "note": "",
+      "status": "ok"
+    },
+    {
+      "source": "mandiri",
+      "ref": "MDR-2611280002",
+      "ts": 1796456220000,
+      "kind": "expense",
+      "amount": 25000,
+      "merchant": "TOKO GAGAL",
+      "note": "",
+      "status": "failed"
+    },
+    {
+      "source": "bca",
+      "ref": "4444TPP9747224500",
+      "ts": 1796297983000,
+      "kind": "transfer",
+      "amount": 161175,
+      "merchant": "DANA",
+      "note": "e-Wallet - DANA",
+      "to_hint": "DANA",
+      "status": "ok"
+    },
+    {
+      "source": "bca",
+      "ref": "0000000000QRS1598133737",
+      "ts": 1796297983000,
+      "kind": "expense",
+      "amount": 125000,
+      "merchant": "PT INDOSAT Tbk",
+      "note": "",
+      "category_hint": "Bills",
+      "status": "ok"
+    },
+    {
+      "source": "flip",
+      "ref": "FLIP-123456",
+      "ts": 1796397000000,
+      "kind": "detail",
+      "amount": 200000,
+      "merchant": "Transfer ke PENERIMA CONTOH",
+      "note": "via Flip",
+      "status": "ok"
+    },
+    {
+      "source": "pln",
+      "ref": "PLN-5521000001",
+      "ts": 1796397000000,
+      "kind": "detail",
+      "amount": 203000,
+      "merchant": "Token listrik 200.000",
+      "note": "",
+      "status": "ok"
+    },
+    {
+      "source": "esb",
+      "ref": "ESB-INV0001",
+      "ts": 1796397000000,
+      "kind": "detail",
+      "amount": 87000,
+      "merchant": "Resto Contoh",
+      "note": "2 item",
+      "status": "ok"
+    },
+    {
+      "source": "shopee",
+      "ref": "SHP-26112700AB",
+      "ts": 1796397000000,
+      "kind": "detail",
+      "amount": 99000,
+      "merchant": "Toko Contoh",
+      "note": "Kaos polos +1",
+      "status": "ok"
+    }
+  ],
+  "invalid": [
+    {
+      "why": "receipt sources never move money",
+      "item": {
+        "source": "shopee",
+        "ref": "SHP-26112700AB",
+        "ts": 1796397000000,
+        "kind": "expense",
+        "amount": 99000
+      }
+    },
+    {
+      "why": "bank sources are never a detail",
+      "item": {
+        "source": "bca",
+        "ref": "BCA0123456789",
+        "ts": 1796297983000,
+        "kind": "detail",
+        "amount": 150000
+      }
+    },
+    {
+      "why": "amount is whole rupiah",
+      "item": {
+        "source": "bca",
+        "ref": "BCA0123456789",
+        "ts": 1796297983000,
+        "kind": "expense",
+        "amount": 1500.5
+      }
+    },
+    {
+      "why": "ts must be epoch milliseconds, not seconds",
+      "item": {
+        "source": "bca",
+        "ref": "BCA0123456789",
+        "ts": 1796297983,
+        "kind": "expense",
+        "amount": 1500
+      }
+    },
+    {
+      "why": "ref cannot carry spaces or slashes",
+      "item": {
+        "source": "mandiri",
+        "ref": "MDR 12/34",
+        "ts": 1796297983000,
+        "kind": "expense",
+        "amount": 1500
+      }
+    },
+    {
+      "why": "unknown source",
+      "item": {
+        "source": "dana",
+        "ref": "DANA-0001",
+        "ts": 1796297983000,
+        "kind": "expense",
+        "amount": 1500
+      }
+    },
+    {
+      "why": "order is not a kind on this side",
+      "item": {
+        "source": "shopee",
+        "ref": "SHP-0001",
+        "ts": 1796297983000,
+        "kind": "order",
+        "amount": 1500
+      }
+    }
+  ]
+}

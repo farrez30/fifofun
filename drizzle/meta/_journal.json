@@ -127,6 +127,13 @@
       "when": 1794903102113,
       "tag": "0017_weekly_budgets",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796333011323,
+      "tag": "0018_email_ingest",
+      "breakpoints": true
     }
   ]
 }
