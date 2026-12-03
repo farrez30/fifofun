@@ -49,7 +49,7 @@ export function QueueControls({ options }: { options: QueueOptions }) {
       <div role="group" aria-labelledby="urut-label" className="flex items-center gap-1">
         <span
           id="urut-label"
-          className="mr-1 text-xs font-medium uppercase tracking-wide text-ink-faint"
+          className="mr-1 text-xs font-medium text-ink-faint"
         >
           Urutkan
         </span>
@@ -71,7 +71,7 @@ export function QueueControls({ options }: { options: QueueOptions }) {
       <div role="group" aria-labelledby="kelompok-label" className="flex items-center gap-1">
         <span
           id="kelompok-label"
-          className="mr-1 text-xs font-medium uppercase tracking-wide text-ink-faint"
+          className="mr-1 text-xs font-medium text-ink-faint"
         >
           Kelompokkan
         </span>

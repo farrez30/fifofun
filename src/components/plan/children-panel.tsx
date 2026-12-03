@@ -195,13 +195,13 @@ export function ChildrenPanel({
                   <span className="text-sm text-ink">
                     <span className="tnum font-mono">{option.years}</span> tahun
                     {chosen ? (
-                      <span className="ml-2 text-xs uppercase tracking-wide text-accent">
+                      <span className="ml-2 text-xs text-accent">
                         dipilih
                       </span>
                     ) : null}
                   </span>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-xs border px-1.5 py-0.5 text-xs uppercase tracking-wide ${style.chip}`}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-xs border px-1.5 py-0.5 text-xs ${style.chip}`}
                   >
                     <span aria-hidden="true">{style.glyph}</span>
                     {style.label}
@@ -273,14 +273,14 @@ export function ChildrenPanel({
                     <th scope="row" className="whitespace-nowrap px-4 py-2.5 text-left font-normal text-ink">
                       <span className="tnum font-mono">{option.years}</span> tahun
                       {chosen ? (
-                        <span className="ml-2 text-xs uppercase tracking-wide text-accent">
+                        <span className="ml-2 text-xs text-accent">
                           dipilih
                         </span>
                       ) : null}
                     </th>
                     <td className="px-4 py-2.5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-xs border px-1.5 py-0.5 text-xs uppercase tracking-wide ${style.chip}`}
+                        className={`inline-flex items-center gap-1 rounded-xs border px-1.5 py-0.5 text-xs ${style.chip}`}
                       >
                         <span aria-hidden="true">{style.glyph}</span>
                         {style.label}

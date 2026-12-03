@@ -268,7 +268,7 @@ function Route({
         <p className="text-sm font-medium text-ink">
           {title}
           <span
-            className={`ml-2 text-xs font-normal uppercase tracking-wide ${warn ? 'text-warn' : 'text-ink-faint'}`}
+            className={`ml-2 text-xs font-normal ${warn ? 'text-warn' : 'text-ink-faint'}`}
           >
             {warn ? (
               <span aria-hidden="true" className="mr-1">

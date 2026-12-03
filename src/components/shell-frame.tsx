@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { BackLink } from '@/components/back-link'
 import { MORE, NAV, type Destination, type NavHref } from '@/components/nav'
 import { SidebarToggle } from '@/components/sidebar-toggle'
+import { TABS } from '@/components/tabs'
 import type { Back } from '@/lib/back'
 
 /**
@@ -90,8 +91,12 @@ function NavRow({
 export function ShellFrame({ title, current, lead, back, account, tabs, navHint, children }: Props) {
   /* Below `sm` the heading would repeat the label the lit tab already shows,
      500px apart. It stays in the markup for the reader and the outline, and
-     stays visible on any page that is not one of the tabs. */
-  const titled = NAV.find((item) => item.href === current)?.label === title
+     stays visible on any page that is not one of the four tabs: a page reached
+     through the sheet lights "Lainnya", which names nothing. */
+  const titled = TABS.some((tab) => tab.href === current && tab.label === title)
+  /* With the heading hidden and nothing else in the header, its rule and
+     padding would draw an empty band at the top of the phone screen. */
+  const bare = titled && !back && !lead
 
   return (
     /*
@@ -120,7 +125,7 @@ export function ShellFrame({ title, current, lead, back, account, tabs, navHint,
         className="hidden border-r border-line bg-sunken pt-safe-t pl-safe-l [scrollbar-width:none] sm:sticky sm:top-0 sm:flex sm:h-dvh sm:w-14 sm:flex-col sm:self-start sm:overflow-x-hidden sm:overflow-y-auto lg:w-56 lg:collapsed:w-14 [&::-webkit-scrollbar]:hidden"
       >
         <div className="flex h-14 shrink-0 items-center justify-between px-3">
-          <p className="hidden truncate font-mono text-xs uppercase tracking-widest text-ink-faint lg:block lg:collapsed:hidden">
+          <p className="hidden truncate text-sm font-medium text-ink-faint lg:block lg:collapsed:hidden">
             FiFoFun
           </p>
           {/* Only at `lg` and up: below it the rail is forced regardless of
@@ -146,7 +151,9 @@ export function ShellFrame({ title, current, lead, back, account, tabs, navHint,
       </nav>
 
       <div className="mx-auto w-full min-w-0 max-w-6xl px-4 pb-[calc(4.5rem+var(--spacing-safe-b))] pt-8 sm:px-6 sm:pb-8">
-        <header className="mb-8 border-b border-line pb-5">
+        <header
+          className={`mb-8 border-b border-line pb-5 ${bare ? 'max-sm:mb-0 max-sm:border-0 max-sm:pb-0' : ''}`}
+        >
           {back ? <BackLink back={back} /> : null}
           {/*
             The page title, the top of the four-step scale (ADR 0007): 20px

@@ -153,7 +153,7 @@ export function RatioPanel({ snapshot }: { snapshot: FinancialSnapshot }) {
                   </span>
                   {style ? (
                     <span
-                      className={`inline-flex items-center gap-1 rounded-xs border px-1.5 py-0.5 text-xs uppercase tracking-wide ${style.chip}`}
+                      className={`inline-flex items-center gap-1 rounded-xs border px-1.5 py-0.5 text-xs ${style.chip}`}
                     >
                       <span aria-hidden="true">{style.glyph}</span>
                       {style.label}

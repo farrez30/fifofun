@@ -97,7 +97,7 @@ export function AllocationPanel({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-sm font-medium text-ink">
                     {bucket.label}
-                    <span className="ml-2 text-xs font-normal uppercase tracking-wide text-ink-faint">
+                    <span className="ml-2 text-xs font-normal text-ink-faint">
                       {BOUND_LABEL[bucket.bound]}
                     </span>
                   </span>

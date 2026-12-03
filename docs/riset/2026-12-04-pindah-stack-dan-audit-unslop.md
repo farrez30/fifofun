@@ -272,6 +272,13 @@ tersisa adalah sisa transisi dari palet lama dan ketidakkonsistenan antarlayar.
 | U8 | Kolom bulan dan tanggal memakai kontrol bawaan browser yang tampil dalam bahasa dan urutan Inggris ("December 2026", "12/04/2026") | Anggaran, Catat | Teks bulan sendiri dalam bahasa Indonesia, atau pemilih tanggal yang memformat `id-ID`. Perlu dicek ulang di HP Farrez karena tampilannya mengikuti bahasa perangkat (dugaan) |
 | U9 | Semua tombol berbentuk pil penuh, sementara kartu bersudut 8 sampai 12 px | Buka, Tampilkan, Bagikan sebagai PDF, Impor, pilihan bulan | Radius kontrol 10 px, pil hanya untuk segmented control |
 
+**Status per 4 Des 2026.** U1, U2, U4, U5, dan U7 diperbaiki di PR "fix(ui):
+temuan unslop" dan dicek ulang dengan potret data dummy. U3 dan U9 menunggu
+Farrez: U3 membalik keputusan ADR 0010 (mint dipilih supaya pasangan positif dan
+negatif tidak merah-hijau), U9 menyentuh bentuk semua tombol. U6 dikerjakan
+bersama perampingan Beranda (bagian 7, PR 2). U8 tidak diubah: tampilan kontrol
+tanggal mengikuti bahasa perangkat, jadi perlu dicek di HP Farrez dulu.
+
 Yang sudah baik dan tidak perlu diubah: Kokpit (satu elemen terang yang jelas),
 bilah navigasi bawah, chip akun di Catat, kalimat Peta ("Paling sering
 didatangi: Nasi padang Sederhana, 62 kali."), dan halaman login dengan tombol

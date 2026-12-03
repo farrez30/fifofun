@@ -167,13 +167,19 @@ function Row({
 }) {
   const verdict = verdictOf(fund)
   const share = fund.share === null ? null : Math.min(100, Math.round(fund.share))
+  const blank =
+    fund.target === null &&
+    fund.saved === 0n &&
+    fund.monthlyRate === 0n &&
+    fund.plannedMonthly === null &&
+    fund.withdrawn === 0n
 
   return (
     <li className="p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="text-sm text-ink">
           {fund.name}
-          <span className="ml-2 text-xs uppercase tracking-wide text-ink-faint">
+          <span className="ml-2 text-xs text-ink-faint">
             {KIND[fund.cashflow]}
           </span>
         </span>
@@ -195,6 +201,37 @@ function Row({
         </div>
       )}
 
+      {blank ? (
+        <p className="mt-2 text-xs text-ink-muted">Belum ada setoran, belum ada target.</p>
+      ) : (
+        <FundDetail fund={fund} verdict={verdict} />
+      )}
+
+      {categoryId ? (
+        <TargetForm
+          categoryId={categoryId}
+          name={fund.name}
+          target={fund.target === null ? '' : fund.target.toString()}
+          month={fund.targetMonth ?? ''}
+          plannedMonthly={fund.plannedMonthly === null ? '' : fund.plannedMonthly.toString()}
+          plannedShareBp={fund.plannedShareBp ? String(fund.plannedShareBp) : ''}
+          saved={(fund.saved > 0n ? fund.saved : 0n).toString()}
+          income={income.toString()}
+          asOf={asOf}
+        />
+      ) : null}
+    </li>
+  )
+}
+
+/**
+ * Everything said about a pot that has something to say: a target, a deposit,
+ * a plan or a withdrawal. A pot with none of them gets one line instead, since
+ * seven pots each spelling out the same four unknowns read as filler.
+ */
+function FundDetail({ fund, verdict }: { fund: FundProgress; verdict: ReturnType<typeof verdictOf> }) {
+  return (
+    <>
       <p className="mt-2 text-xs text-ink-muted">
         {fund.target === null ? (
           'Belum ada target, jadi tidak ada sisa yang bisa dihitung.'
@@ -263,21 +300,7 @@ function Row({
           Sudah diambil lagi {formatIdr(fund.withdrawn)} dari pos ini.
         </p>
       ) : null}
-
-      {categoryId ? (
-        <TargetForm
-          categoryId={categoryId}
-          name={fund.name}
-          target={fund.target === null ? '' : fund.target.toString()}
-          month={fund.targetMonth ?? ''}
-          plannedMonthly={fund.plannedMonthly === null ? '' : fund.plannedMonthly.toString()}
-          plannedShareBp={fund.plannedShareBp ? String(fund.plannedShareBp) : ''}
-          saved={(fund.saved > 0n ? fund.saved : 0n).toString()}
-          income={income.toString()}
-          asOf={asOf}
-        />
-      ) : null}
-    </li>
+    </>
   )
 }
 
