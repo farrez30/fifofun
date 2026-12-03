@@ -474,6 +474,84 @@ export const merchantLocations = pgTable(
   ],
 )
 
+/**
+ * One question to a person about a row that arrived without them (ADR 0012):
+ * which category a bank email belongs to.
+ *
+ * The row is saved first and asked about second, so an unanswered question
+ * costs a category, never a transaction. Several channels may show the same
+ * question (the bot in each allowed chat, Agent OS for Hermes). Whichever
+ * answers first closes it, and the close is a single guarded UPDATE on
+ * `status`, so two answers racing each other cannot both apply.
+ */
+export const categoryPrompts = pgTable(
+  'category_prompts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    householdId: uuid('household_id')
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    transactionId: uuid('transaction_id')
+      .notNull()
+      .references(() => transactions.id, { onDelete: 'cascade' }),
+    /**
+     * `category`, or `account` for a transfer whose destination the email did
+     * not name clearly enough to pick one of the household's accounts.
+     */
+    kind: text('kind').notNull().default('category'),
+    /** `open`, `answered` or `skipped` (left for the review screen). */
+    status: text('status').notNull().default('open'),
+    /** `telegram` or `agentos`, once answered. */
+    answeredVia: text('answered_via'),
+    answeredAt: timestamp('answered_at', { withTimezone: true }),
+    /** Chat that tapped "type it" and whose next text message is the answer. */
+    awaitingChat: text('awaiting_chat'),
+    /** Every message showing this question, `[{ chat, message }]`, so all of them can be closed. */
+    messages: jsonb('messages').notNull().default([]),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('category_prompts_transaction_unique').on(table.transactionId),
+    index('category_prompts_open_idx')
+      .on(table.householdId, table.createdAt)
+      .where(sql`status = 'open'`),
+  ],
+)
+
+/**
+ * A receipt that describes money another row already moved: a Flip transfer,
+ * a PLN token, a restaurant e-receipt, a Shopee order.
+ *
+ * These never become transactions, because the bank or wallet row is the
+ * movement and counting the receipt too would spend the money twice. They are
+ * kept beside it instead, matched on amount and time when the pair is clear,
+ * and left unmatched (`transaction_id` null) when it is not.
+ */
+export const transactionDetails = pgTable(
+  'transaction_details',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    householdId: uuid('household_id')
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    transactionId: uuid('transaction_id').references(() => transactions.id, {
+      onDelete: 'set null',
+    }),
+    /** Where the receipt came from: `flip`, `pln`, `esb`, `shopee`. */
+    source: text('source').notNull(),
+    ref: text('ref').notNull(),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    amount: bigint('amount', { mode: 'bigint' }).notNull(),
+    title: text('title').notNull(),
+    body: text('body'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('transaction_details_ref_unique').on(table.householdId, table.source, table.ref),
+    index('transaction_details_transaction_idx').on(table.transactionId),
+  ],
+)
+
 export const householdsRelations = relations(households, ({ many }) => ({
   members: many(householdMembers),
   accounts: many(accounts),

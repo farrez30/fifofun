@@ -487,7 +487,9 @@ export async function mergeDuplicate(
   if (manual?.deleted_at && manual.duplicate_of === importedId) {
     return { ok: true, message: 'Sudah digabungkan sebelumnya.' }
   }
-  if (!manual || !imported || manual.source !== 'manual' || imported.source === 'manual') {
+  // An emailed row (ADR 0012) pairs with its statement row exactly as a typed one does.
+  const loose = (source: unknown) => source === 'manual' || source === 'email'
+  if (!manual || !imported || !loose(manual.source) || loose(imported.source)) {
     return fail('Pasangan itu tidak ditemukan lagi.', 'Mungkin sudah diselesaikan di tab lain.')
   }
   if (manual.duplicate_of !== importedId || manual.deleted_at || imported.deleted_at) {
@@ -577,7 +579,7 @@ export async function keepBoth(
       UPDATE public.transactions SET duplicate_of = NULL
       WHERE id = ${parsed.data.manualId}
         AND household_id = ${householdId}
-        AND source = 'manual'
+        AND source IN ('manual', 'email')
         AND duplicate_of = ${parsed.data.importedId}
       RETURNING id`)
   } catch (error) {

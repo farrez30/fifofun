@@ -6,6 +6,8 @@ import { txTag } from '@/lib/queries/tags'
 import { formatIdr } from '@/lib/money'
 import { isFailure, parseQuickEntry } from '@/lib/telegram/parse'
 import { CASHFLOW_TYPES } from '@/lib/ledger/types'
+import { allowedChats } from '@/lib/telegram/api'
+import { handleCallback, handleTypedAnswer, type CallbackQuery } from '@/lib/telegram/answers'
 
 /**
  * Telegram webhook.
@@ -33,6 +35,7 @@ import { CASHFLOW_TYPES } from '@/lib/ledger/types'
 */
 
 interface TelegramUpdate {
+  callback_query?: CallbackQuery
   message?: {
     message_id: number
     date: number
@@ -48,15 +51,6 @@ function constantTimeEquals(a: string, b: string): boolean {
   // length, so the lengths are compared first and the result folded in.
   if (left.length !== right.length) return false
   return timingSafeEqual(left, right)
-}
-
-function allowedChats(): Set<string> {
-  return new Set(
-    (process.env.TELEGRAM_ALLOWED_CHAT_IDS ?? '')
-      .split(',')
-      .map((id) => id.trim())
-      .filter(Boolean),
-  )
 }
 
 /*
@@ -125,6 +119,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true })
   }
 
+  /*
+    A tapped button (ADR 0012). The same allowlist and rate limit as a typed
+    message: the chat the button sits in decides, never anything in the data.
+  */
+  const callback = update.callback_query
+  if (callback?.message) {
+    const callbackChat = String(callback.message.chat.id)
+    if (!allowedChats().has(callbackChat) || !withinRateLimit(callbackChat)) {
+      return NextResponse.json({ ok: true })
+    }
+    const householdId = process.env.TELEGRAM_HOUSEHOLD_ID
+    if (householdId) await handleCallback(householdId, callback).catch((error) => {
+      console.error('[telegram] callback failed', error instanceof Error ? error.name : 'unknown')
+    })
+    return NextResponse.json({ ok: true })
+  }
+
   const message = update.message
   if (!message?.text) return NextResponse.json({ ok: true })
 
@@ -167,6 +178,17 @@ export async function POST(request: Request) {
   }
 
   const parsed = parseQuickEntry(text)
+
+  /*
+    After "Ketik sendiri", the next text that is not itself a cash entry is
+    the category name. A cash entry ("20rb parkir") is still recorded as one,
+    so typing a payment while a question waits never loses the payment.
+  */
+  if (isFailure(parsed) && process.env.TELEGRAM_HOUSEHOLD_ID) {
+    const handled = await handleTypedAnswer(process.env.TELEGRAM_HOUSEHOLD_ID, chatId, text).catch(() => false)
+    if (handled) return NextResponse.json({ ok: true })
+  }
+
   if (isFailure(parsed)) {
     await reply(message.chat.id, parsed.help)
     return NextResponse.json({ ok: true })

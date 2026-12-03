@@ -513,7 +513,7 @@ describe('mergeDuplicate and keepBoth', () => {
     expect(result.ok).toBe(true)
     const write = on('transactions')[0]
     expect(updated(write)).toEqual({ duplicate_of: null })
-    expect(write.sql).toContain("source = 'manual'")
+    expect(write.sql).toContain("source IN ('manual', 'email')")
     expect(write.params).toEqual([MANUAL, 'h1', IMPORTED])
   })
 

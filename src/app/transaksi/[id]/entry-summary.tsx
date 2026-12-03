@@ -17,6 +17,14 @@ import type { TableAccount } from '@/components/transaction-table'
  * explanation reads as a broken page.
  */
 
+/** How each receipt source (ADR 0012) is named beside its row. */
+const RECEIPT_LABELS: Record<string, string> = {
+  flip: 'Flip',
+  pln: 'PLN',
+  esb: 'Struk',
+  shopee: 'Shopee',
+}
+
 export function EntrySummary({
   detail,
   accounts,
@@ -24,7 +32,7 @@ export function EntrySummary({
   detail: TransactionDetail
   accounts: TableAccount[]
 }) {
-  const { row, parent, fees } = detail
+  const { row, parent, fees, receipts } = detail
   const byId = new Map(accounts.map((account) => [account.id, account]))
   const from = row.fromAccountId ? byId.get(row.fromAccountId) : undefined
   const to = row.toAccountId ? byId.get(row.toAccountId) : undefined
@@ -73,6 +81,18 @@ export function EntrySummary({
               {parent.description}
             </a>{' '}
             <span className="tnum font-mono text-ink-muted">{formatIdr(parent.amount)}</span>
+          </Pair>
+        ) : null}
+        {receipts.length > 0 ? (
+          <Pair label="Rincian">
+            <ul className="space-y-0.5">
+              {receipts.map((receipt, index) => (
+                <li key={index}>
+                  {RECEIPT_LABELS[receipt.source] ?? receipt.source}: {receipt.title}
+                  {receipt.body ? <span className="text-ink-muted">, {receipt.body}</span> : null}
+                </li>
+              ))}
+            </ul>
           </Pair>
         ) : null}
         {fees.length > 0 ? (

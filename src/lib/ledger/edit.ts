@@ -19,7 +19,7 @@ import type { CashflowType, EntrySource } from './types'
 
 export const SOURCE_LABELS: Record<EntrySource, string> = {
   xlsx: 'e-Statement',
-  email: 'Email Livin',
+  email: 'Email bank',
   manual: 'Dicatat manual',
   telegram: 'Bot Telegram',
 }
