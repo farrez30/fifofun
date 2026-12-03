@@ -19,7 +19,7 @@ describe('buildRows (data dummy)', () => {
   it('puts account sides where the database expects them', () => {
     for (const r of rows) {
       if (r.cashflow === 'transfer') expect(r.from && r.to).toBeTruthy()
-      else if (r.cashflow === 'income' || r.cashflow === 'receivable_settled') {
+      else if (r.cashflow === 'income' || r.cashflow === 'receivable_settled' || r.cashflow === 'from_asset') {
         expect(r.to).toBeTruthy()
         expect(r.from).toBeUndefined()
       } else {
@@ -41,6 +41,14 @@ describe('buildRows (data dummy)', () => {
     expect(rows.some((r) => r.from === 'shopeepay')).toBe(true)
   })
 
+  it('fills every kind of pot, and takes some money back out of one', () => {
+    for (const cashflow of ['invest_savings', 'sinking_fund', 'financial_goal', 'from_asset'] as const) {
+      expect(rows.some((r) => r.cashflow === cashflow)).toBe(true)
+    }
+    // Dana Rumah is a pot with a target and nothing in it, on purpose.
+    expect(rows.some((r) => r.category === 'Dana Rumah')).toBe(false)
+  })
+
   it('pays salary on the 25th and rent on the 1st, once each month', () => {
     const salary = rows.filter((r) => r.category === 'Gaji')
     expect(salary.every((r) => r.day.endsWith('-25'))).toBe(true)
@@ -58,7 +66,7 @@ describe('buildRows (data dummy)', () => {
     // with the same key, or a second run would insert the ledger again.
     const nextKeys = new Set(dedupeKeys(buildRows('2026-12-03')))
     const kept = keys.filter((k) => nextKeys.has(k)).length
-    const specialRows = 16
+    const specialRows = 19
     expect(kept).toBeGreaterThanOrEqual(keys.length - specialRows - 8)
   })
 })

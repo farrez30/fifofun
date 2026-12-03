@@ -31,6 +31,9 @@ type Cashflow =
   | 'bills'
   | 'transfer'
   | 'invest_savings'
+  | 'sinking_fund'
+  | 'financial_goal'
+  | 'from_asset'
   | 'debt_payment'
   | 'receivable_new'
   | 'receivable_settled'
@@ -98,6 +101,11 @@ export function buildRows(today: string): Row[] {
       add({ time: '08:00', description: 'Bayar kos', rupiah: 2500000, cashflow: 'spending', category: 'Kos & Sewa', from: 'mandiri' })
       add({ time: '08:10', description: 'Setoran dana darurat', rupiah: 1000000, cashflow: 'invest_savings', category: 'Dana Darurat', from: 'mandiri' })
     }
+    if (dom === 2) add({ time: '08:20', description: 'Beli reksadana pasar uang', rupiah: 750000, cashflow: 'invest_savings', category: 'Reksadana', from: 'mandiri' })
+    if (dom === 26) {
+      add({ time: '09:10', description: 'Setoran dana menikah', rupiah: 1500000, cashflow: 'financial_goal', category: 'Dana Menikah', from: 'mandiri' })
+      add({ time: '09:12', description: 'Sisihkan pajak motor', rupiah: 200000, cashflow: 'sinking_fund', category: 'Pajak Kendaraan', from: 'mandiri' })
+    }
     if (dom === 5) {
       add({ time: '08:30', description: 'Token listrik PLN', rupiah: between(180000, 320000), cashflow: 'bills', category: 'Listrik', from: 'mandiri' })
       add({ time: '08:35', description: 'IndiHome', rupiah: 389000, cashflow: 'bills', category: 'Internet & TV', from: 'mandiri' })
@@ -131,6 +139,11 @@ export function buildRows(today: string): Row[] {
   special(5, { time: '19:20', description: 'QRIS merchant tidak dikenal', rupiah: 78000, cashflow: 'spending', category: 'Other spending', from: 'mandiri', review: true })
   special(4, { time: '11:11', description: 'Transfer ke rekening asing', rupiah: 150000, cashflow: 'spending', category: 'Other spending', from: 'mandiri', review: true })
   special(3, { time: '12:00', description: 'Salah catat, dihapus', rupiah: 99000, cashflow: 'spending', category: 'Jajan', from: 'cash', deleted: true })
+  // Pots: a one-off top-up with no target behind it, a goal that got a single
+  // contribution, and money taken back out so the balance is not a pure sum.
+  special(50, { time: '10:30', description: 'Sisa bonus ke tabungan', rupiah: 2400000, cashflow: 'invest_savings', category: 'Tabungan', from: 'mandiri' })
+  special(45, { time: '10:00', description: 'DP awal dana mobil', rupiah: 3000000, cashflow: 'financial_goal', category: 'Dana Mobil', from: 'mandiri' })
+  special(15, { time: '15:20', description: 'Ambil tabungan untuk servis besar', rupiah: 800000, cashflow: 'from_asset', category: 'Tabungan', to: 'mandiri' })
   special(1, { time: '09:30', description: 'Servis motor Honda', rupiah: 385000, cashflow: 'spending', category: 'Servis Kendaraan', from: 'mandiri' })
   special(0, { time: '08:10', description: 'Obat flu Apotek K24', rupiah: 64500, cashflow: 'spending', category: 'Obat & Apotek', from: 'cash' })
   return rows
@@ -186,6 +199,15 @@ const PLACES: Record<string, { lat: number; lng: number; address: string } | 'ta
   'ShopeePay checkout': 'tanpa',
 }
 
+const FUND_TARGETS: [Cashflow, string, { target?: number; month?: string; planned?: number }][] = [
+  ['invest_savings', 'Dana Darurat', { target: 12000000, month: '2027-06', planned: 1000000 }],
+  ['invest_savings', 'Reksadana', { target: 10000000, planned: 750000 }],
+  ['sinking_fund', 'Pajak Kendaraan', { target: 600000, month: '2027-03' }],
+  ['financial_goal', 'Dana Menikah', { target: 60000000, month: '2028-06', planned: 1500000 }],
+  ['financial_goal', 'Dana Mobil', { target: 20000000, month: '2026-10' }],
+  ['financial_goal', 'Dana Rumah', { target: 300000000, month: '2032-12' }],
+]
+
 const OPENING: Record<string, number> = { mandiri: 8500000, cash: 400000, gopay: 150000, dana: 0, shopeepay: 0 }
 
 function arg(flag: string): string | undefined {
@@ -202,7 +224,7 @@ async function main(): Promise<void> {
     process.exit(1)
   }
 
-  const { eq } = await import('drizzle-orm')
+  const { and, eq } = await import('drizzle-orm')
   const { db, schema } = await import('./client')
   const { asService, sql } = await import('./query')
 
@@ -313,6 +335,19 @@ async function main(): Promise<void> {
     })),
   )
   await db.insert(schema.budgets).values(budgetRows).onConflictDoNothing()
+
+  // Targets for the Dana screen, one of every shape: far off with a plan, no
+  // deadline, already reached, deadline gone by, nothing put in yet, no target.
+  for (const [cashflow, name, f] of FUND_TARGETS) {
+    await db
+      .update(schema.categories)
+      .set({
+        targetAmount: f.target ? sen(f.target) : null,
+        targetMonth: f.month ?? null,
+        plannedMonthly: f.planned ? sen(f.planned) : null,
+      })
+      .where(and(eq(schema.categories.householdId, household.id), eq(schema.categories.cashflow, cashflow), eq(schema.categories.name, name)))
+  }
 
   const [{ count }] = await asService.rows<{ count: string }>(
     sql`SELECT count(*)::text AS count FROM public.transactions WHERE household_id = ${household.id} AND dedupe_key LIKE 'dummy:%'`,

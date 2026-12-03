@@ -36,6 +36,10 @@ pnpm db:hapus-dummy -- --ya --email contoh@contoh.test
 - Tiga transaksi menunggu tinjauan, satu titipan teman, satu piutang yang
   dibayar sebagian, satu transaksi yang sudah dihapus.
 - Nominal dengan sen (Rp121.252,29) dan deskripsi panjang bertanda HTML.
+- Layar Dana, satu pos tiap bentuk: tenggat jauh dengan rencana (Dana Menikah,
+  Dana Darurat), tanpa tenggat (Reksadana), sudah tercapai (Pajak Kendaraan),
+  tenggat sudah lewat (Dana Mobil), target tanpa setoran satu pun (Dana Rumah),
+  dan pos tanpa target yang pernah diambil lagi (Tabungan).
 
 Skenarionya diuji di `src/db/seed-dummy.test.ts`.
 
