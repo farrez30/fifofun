@@ -1504,19 +1504,19 @@ test.describe('pos dana, dari arah setoran', () => {
     await expect(house).toContainText('Rp2jt / bln')
   })
 
-  test('prints what it does not know rather than a dash', async ({ page }) => {
+  test('says a blank pot is blank in words, never in dashes', async ({ page }) => {
     await open(page, 'funds-planned')
     const savings = page.locator('li', { hasText: 'Tabungan' }).first()
-    const figures = await savings.locator('dd').allInnerTexts()
 
     /*
-      A pot with no target and no plan has three unknowns and one fact. A dash
-      in any of those slots reads as zero, and zero is a different claim: it
-      would say a deadline exists and needs nothing paid into it.
+      A pot with no target, no plan and nothing paid in has nothing to show
+      but unknowns. Four rows of "belum …" was noise, and a dash in any slot
+      reads as zero, which is a different claim: that a deadline exists and
+      needs nothing paid into it. One sentence says it once.
     */
-    expect(figures).toContain('belum ditentukan')
-    expect(figures).toContain('tanpa tenggat')
-    expect(figures).toContain('belum bisa dihitung')
+    await expect(savings).toContainText('Belum ada setoran, belum ada target.')
+    expect(await savings.locator('dd').count()).toBe(0)
+    await expect(savings).not.toContainText('—')
   })
 
   test('offers both ends of the same goal, one at a time', async ({ page }) => {
