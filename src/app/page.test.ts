@@ -306,8 +306,11 @@ async function call(element: Element): Promise<unknown> {
   return (element.type as (props: unknown) => unknown)(element.props)
 }
 
-async function renderDashboard(akun?: string) {
-  const page = await HomePage({ searchParams: Promise.resolve(akun ? { akun } : {}) })
+async function renderDashboard(akun?: string, bagian?: string) {
+  const params: Record<string, string> = {}
+  if (akun) params.akun = akun
+  if (bagian) params.bagian = bagian
+  const page = await HomePage({ searchParams: Promise.resolve(params) })
   return call(findOne(page, 'Dashboard'))
 }
 
@@ -334,7 +337,7 @@ describe('halaman Ringkasan', () => {
   it('colours every category ribbon in the flow diagram', async () => {
     // The regression this file exists for. `hueOf` runs inside buildFlow, so a
     // helper declared after that call throws before a single node is built.
-    const sankey = findOne(await renderDashboard(), 'Sankey')
+    const sankey = findOne(await renderDashboard(undefined, 'tren'), 'Sankey')
     const nodes = sankey.props.nodes as { id: string; hue?: number }[]
     const categories = nodes.filter((node) => node.id.startsWith('cat-'))
 
@@ -346,7 +349,7 @@ describe('halaman Ringkasan', () => {
   })
 
   it('breaks down the month the trend chart ends on', async () => {
-    const chart = findOne(await renderDashboard(), 'CashflowChart')
+    const chart = findOne(await renderDashboard(undefined, 'tren'), 'CashflowChart')
     expect((chart.props.series as { month: string }[]).map((point) => point.month)).toEqual([
       '2026-06',
       '2026-07',
@@ -364,7 +367,7 @@ describe('halaman Ringkasan', () => {
   })
 
   it('shows the last transactions, newest first', async () => {
-    const table = findOne(await renderDashboard(), 'TransactionTable')
+    const table = findOne(await renderDashboard(undefined, 'transaksi'), 'TransactionTable')
     const rows = table.props.rows as { description: string; amount: bigint }[]
 
     expect(rows.length).toBeGreaterThan(0)
@@ -382,7 +385,7 @@ describe('halaman Ringkasan', () => {
   })
 
   it('narrows to one account when the address bar asks for it', async () => {
-    const tree = await renderDashboard(WALLET)
+    const tree = await renderDashboard(WALLET, 'tren')
     const labels = findAll(tree, 'Stat').map((stat) => stat.props.label)
     expect(labels).toContain('Saldo GoPay')
 
@@ -398,10 +401,42 @@ describe('halaman Ringkasan', () => {
     expect(labels).toContain('Uang bisa dipakai')
   })
 
+  it('renders only the open view, with the money view first', async () => {
+    // The point of the split: a view that is not open costs nothing, neither
+    // its markup on the wire nor its builders on the server.
+    const tree = await renderDashboard()
+    expect(findAll(tree, 'Balances')).toHaveLength(1)
+    expect(findAll(tree, 'Sankey')).toHaveLength(0)
+    expect(findAll(tree, 'CashflowChart')).toHaveLength(0)
+    expect(findAll(tree, 'BudgetBullet')).toHaveLength(0)
+    expect(findAll(tree, 'TransactionTable')).toHaveLength(0)
+    // The top half answers "may I spend?" whichever view is open.
+    expect(findAll(tree, 'KokpitPanel')).toHaveLength(1)
+    expect(findAll(await renderDashboard(undefined, 'transaksi'), 'KokpitPanel')).toHaveLength(1)
+  })
+
+  it('falls back to the first view for a name it does not know', async () => {
+    const tree = await renderDashboard(undefined, 'bukan-bagian')
+    expect(findAll(tree, 'Balances')).toHaveLength(1)
+    const nav = findOne(tree, 'SegmentNav')
+    expect(nav.props.current).toBe('uang')
+  })
+
+  it('keeps the account scope in every view link', async () => {
+    const nav = findOne(await renderDashboard(WALLET, 'tren'), 'SegmentNav')
+    const hrefs = (nav.props.segments as { key: string; href: string }[]).map((s) => s.href)
+    expect(hrefs).toEqual([
+      `/?akun=${WALLET}`,
+      `/?akun=${WALLET}&bagian=anggaran`,
+      `/?akun=${WALLET}&bagian=tren`,
+      `/?akun=${WALLET}&bagian=transaksi`,
+    ])
+  })
+
   it('prefers a budget the household set over one derived from history', async () => {
     queueLedger({ budgets: [{ amount: sen(1_500_000), category_name: 'Belanja' }] })
 
-    const bullet = findOne(await renderDashboard(), 'BudgetBullet')
+    const bullet = findOne(await renderDashboard(undefined, 'anggaran'), 'BudgetBullet')
     const review = bullet.props.review as { source: string; lines: { category: string }[] }
     expect(review.source).toBe('manual')
     expect(review.lines.map((line) => line.category)).toContain('Belanja')
