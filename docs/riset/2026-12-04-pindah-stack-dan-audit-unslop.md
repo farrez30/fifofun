@@ -273,9 +273,9 @@ tersisa adalah sisa transisi dari palet lama dan ketidakkonsistenan antarlayar.
 | U9 | Semua tombol berbentuk pil penuh, sementara kartu bersudut 8 sampai 12 px | Buka, Tampilkan, Bagikan sebagai PDF, Impor, pilihan bulan | Radius kontrol 10 px, pil hanya untuk segmented control |
 
 **Status per 4 Des 2026.** U1, U2, U4, U5, dan U7 diperbaiki di PR "fix(ui):
-temuan unslop" dan dicek ulang dengan potret data dummy. U3 dan U9 menunggu
-Farrez: U3 membalik keputusan ADR 0010 (mint dipilih supaya pasangan positif dan
-negatif tidak merah-hijau), U9 menyentuh bentuk semua tombol. U6 dikerjakan
+temuan unslop" dan dicek ulang dengan potret data dummy. U3 dan U9 diputuskan
+Farrez dari papan potret (ADR 0012): `under` sekarang sama dengan aksen, dengan
+tanda + di setiap angka masuk, dan tombol bersudut 10 px. U6 dikerjakan
 bersama perampingan Beranda (bagian 7, PR 2). U8 tidak diubah: tampilan kontrol
 tanggal mengikuti bahasa perangkat, jadi perlu dicek di HP Farrez dulu.
 
