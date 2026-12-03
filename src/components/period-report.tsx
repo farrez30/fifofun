@@ -332,7 +332,10 @@ export function PeriodReport({ summary, raw, categories, accounts, ledgerSize, f
           <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <dt className="text-xs text-ink-faint">Masuk</dt>
-              <dd className="tnum mt-1 font-mono text-xl text-under">{formatIdr(summary.inflow)}</dd>
+              <dd className="tnum mt-1 font-mono text-xl text-under">
+                <span aria-hidden="true">+</span>
+                {formatIdr(summary.inflow)}
+              </dd>
             </div>
             <div>
               <dt className="text-xs text-ink-faint">Keluar</dt>
@@ -343,7 +346,7 @@ export function PeriodReport({ summary, raw, categories, accounts, ledgerSize, f
               <dd
                 className={`tnum mt-1 font-mono text-xl ${summary.net < 0n ? 'text-over' : 'text-under'}`}
               >
-                {summary.net < 0n ? '−' : ''}
+                {summary.net < 0n ? '−' : summary.net > 0n ? '+' : ''}
                 {formatIdr(summary.net < 0n ? -summary.net : summary.net)}
               </dd>
             </div>

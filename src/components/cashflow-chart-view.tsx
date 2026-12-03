@@ -228,7 +228,10 @@ export function CashflowChartView({
           </div>
           <div className="flex items-baseline gap-2">
             <dt className="text-xs text-ink-faint">Masuk</dt>
-            <dd className="tnum font-mono text-sm text-under">{active.income.text}</dd>
+            <dd className="tnum font-mono text-sm text-under">
+              <span aria-hidden="true">+</span>
+              {active.income.text}
+            </dd>
           </div>
           <div className="flex items-baseline gap-2">
             <dt className="text-xs text-ink-faint">Keluar</dt>

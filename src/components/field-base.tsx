@@ -61,16 +61,18 @@ export const CONTROL =
   tinted near it, and as many gray and plain as the screen needs. Tinting
   everything is how the signal a tint carries gets spent.
 
-  Capsules, which is the shape iOS 26 made the default. It costs nothing, it is
-  the single most recognisable thing about the language, and a pill next to a
-  rounded rectangle field is the pairing the platform actually ships.
+  Rounded rectangles at the card radius (`--radius-md`, 10px), not capsules.
+  Capsules were the iOS 26 default and this file used them until Dec 2026, but
+  a pill beside a 10px field and a 10px card drew two shape languages on one
+  screen. The capsule now belongs to the segmented control alone, so the shape
+  says "pick one of these" and nothing else.
 */
 /* `inline-flex` rather than nothing, because several of these sit on a `Link`.
    An anchor is inline, so a height on it leaves the label on the baseline
    instead of in the middle, and every outline this replaced had written
    `inline-flex items-center` out again to fix exactly that. */
 const BUTTON_BASE =
-  'inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-press active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100'
+  'inline-flex h-11 items-center justify-center rounded-md px-5 text-sm font-medium transition-[background-color,color,transform] duration-150 ease-press active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100'
 
 /** The one thing on the screen somebody came to press. */
 export const BUTTON_PRIMARY = `${BUTTON_BASE} bg-accent text-paper hover:bg-accent-strong`

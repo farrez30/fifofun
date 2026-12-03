@@ -109,7 +109,9 @@ export function AllocationPanel({
 
                 <div className="mt-2 h-1.5 bg-sunken">
                   <div
-                    className={bucket.bound === 'min' ? 'h-full bg-under' : 'h-full bg-accent'}
+                    // One colour for both bounds: `under` is the accent now, and the bound
+                    // is already named in words beside the label.
+                    className="h-full bg-accent"
                     style={{ width: `${Math.min(100, percent)}%` }}
                   />
                 </div>
