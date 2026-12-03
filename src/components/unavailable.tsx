@@ -1,5 +1,6 @@
 import type { Icon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
+import { Art, type ArtName } from './art'
 
 /**
  * The screen that has nothing to show yet.
@@ -21,12 +22,15 @@ import type { ReactNode } from 'react'
  */
 export function Unavailable({
   glyph: Glyph,
+  art,
   title,
   children,
   action,
   heading = false,
 }: {
-  glyph: Icon
+  glyph?: Icon
+  /** A large line drawing in place of the glyph, for the few states worth it. */
+  art?: ArtName
   /** One line. Says what is absent, never how the reader feels about it. */
   title: string
   /** How it stops being absent. Two sentences at most, per the copy guide. */
@@ -45,7 +49,11 @@ export function Unavailable({
         picture, and a screen reader that announced both would say the same
         thing twice before reaching the sentence that actually helps.
       */}
-      <Glyph aria-hidden="true" weight="light" className="mx-auto size-10 text-ink-faint" />
+      {art ? (
+        <Art name={art} className="h-28" />
+      ) : Glyph ? (
+        <Glyph aria-hidden="true" weight="light" className="mx-auto size-10 text-ink-faint" />
+      ) : null}
       <Title className="mt-3 text-sm font-medium text-ink">{title}</Title>
       <div className="mx-auto mt-2 max-w-md text-sm text-ink-muted">{children}</div>
       {action ? <div className="mt-5">{action}</div> : null}
