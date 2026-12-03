@@ -1501,7 +1501,7 @@ test.describe('pos dana, dari arah setoran', () => {
     const house = page.locator('li', { hasText: 'Dana Rumah' }).first()
 
     // Twenty percent of Rp10 juta, which nobody typed as an amount anywhere.
-    await expect(house).toContainText('Rp2jt / bln')
+    await expect(house).toContainText('Direncanakan Rp2jt per bulan')
   })
 
   test('says a blank pot is blank in words, never in dashes', async ({ page }) => {
@@ -1517,6 +1517,15 @@ test.describe('pos dana, dari arah setoran', () => {
     await expect(savings).toContainText('Belum ada setoran, belum ada target.')
     expect(await savings.locator('dd').count()).toBe(0)
     await expect(savings).not.toContainText('—')
+  })
+
+  test('lists the usual rate only where a plan exists to compare it with', async ({ page }) => {
+    await open(page, 'funds-planned')
+    const withPlan = page.locator('li', { hasText: 'Dana Menikah' }).first()
+    await expect(withPlan.locator('dt', { hasText: 'Biasanya' })).toHaveCount(1)
+
+    const noPlan = page.locator('li', { hasText: 'Tabungan' }).first()
+    await expect(noPlan.locator('dt', { hasText: 'Biasanya' })).toHaveCount(0)
   })
 
   test('offers both ends of the same goal, one at a time', async ({ page }) => {
