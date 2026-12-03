@@ -36,12 +36,19 @@ export function SegmentNav({
   segments,
   current,
   onSelect,
+  keepScroll = false,
 }: {
   /** The landmark's name, e.g. "Bagian peta". */
   label: string
   segments: Segment[]
   current: string
   onSelect?: (key: string) => void
+  /**
+   * Stay where the reader is instead of jumping to the top. For a page whose
+   * views sit below content that does not change (the home page's Kokpit):
+   * there the top is the one place the reader was not looking.
+   */
+  keepScroll?: boolean
 }) {
   return (
     <nav aria-label={label}>
@@ -82,7 +89,12 @@ export function SegmentNav({
                   {body}
                 </a>
               ) : (
-                <Link href={segment.href} aria-current={on ? 'page' : undefined} className={className}>
+                <Link
+                  href={segment.href}
+                  scroll={!keepScroll}
+                  aria-current={on ? 'page' : undefined}
+                  className={className}
+                >
                   {body}
                   {/* In the corner rather than after the label: four views share
                       343px on a phone, and a dot's width each was the overflow. */}

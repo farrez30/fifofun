@@ -631,7 +631,7 @@ async function Dashboard({ akun, section }: { akun: string; section: Section }) 
       ) : null}
 
       <div className="space-y-6">
-        <SegmentNav label="Bagian ringkasan" segments={segments} current={section} />
+        <SegmentNav label="Bagian ringkasan" segments={segments} current={section} keepScroll />
         <div className="space-y-10">{views[section]()}</div>
       </div>
     </div>

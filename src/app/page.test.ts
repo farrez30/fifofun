@@ -420,6 +420,9 @@ describe('halaman Ringkasan', () => {
     expect(findAll(tree, 'Balances')).toHaveLength(1)
     const nav = findOne(tree, 'SegmentNav')
     expect(nav.props.current).toBe('uang')
+    // The views sit below the Kokpit, so a switch that scrolled to the top
+    // would leave the reader looking at the one part that did not change.
+    expect(nav.props.keepScroll).toBe(true)
   })
 
   it('keeps the account scope in every view link', async () => {
