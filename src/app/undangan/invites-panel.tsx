@@ -101,7 +101,7 @@ export function InvitesPanel({ invites, now }: Props) {
 
         {issued?.code ? (
           <div className="mt-4 border-t border-line pt-4">
-            <p className="text-xs uppercase tracking-widest text-ink-muted">Kodenya</p>
+            <p className="text-xs text-ink-muted">Kodenya</p>
             <p className="tnum mt-2 select-all font-mono text-2xl font-medium tracking-widest text-ink">
               {issued.code}
             </p>

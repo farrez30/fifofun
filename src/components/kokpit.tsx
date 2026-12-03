@@ -188,7 +188,10 @@ function Envelope({ line, hue }: { line: BudgetLine; hue: number }) {
       {showBar ? (
         <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-sunken">
           <span
-            className={`bar-grow block h-full rounded-full ${over ? 'bg-over' : 'bg-accent'}`}
+            // Not the accent: a bar only exists here because the envelope is
+            // nearly gone, and the accent is the colour this screen uses for
+            // "still safe" (the ring, the per-day figure).
+            className={`bar-grow block h-full rounded-full ${over ? 'bg-over' : 'bg-warn'}`}
             style={{ width: `${share}%` }}
           />
         </div>

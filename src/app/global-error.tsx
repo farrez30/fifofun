@@ -33,10 +33,8 @@ export default function GlobalError({
         <main style={{ maxWidth: '28rem' }}>
           <p
             style={{
-              fontFamily: 'ui-monospace, monospace',
-              fontSize: '0.75rem',
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase',
+              fontSize: '0.875rem',
+              fontWeight: 500,
               color: '#8b8681',
               margin: 0,
             }}

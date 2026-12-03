@@ -290,6 +290,7 @@ async function Dashboard({ akun }: { akun: string }) {
   // The answer the page opens with. Judged against the budget the panel below
   // uses, set or derived, so the two can never disagree about what "left" is.
   const kokpit = buildKokpit(latest.month, budgetReview.totalBudget, budgetReview.totalActual, new Date())
+  const monthLabel = formatMonthKey(latest.month)
 
   return (
     <div className="space-y-10">
@@ -303,34 +304,36 @@ async function Dashboard({ akun }: { akun: string }) {
       <section aria-labelledby="ringkasan-bulan">
         <h2 id="ringkasan-bulan" className="mb-3 text-sm font-medium text-ink">
           Bulan terakhir tercatat
-          <span className="ml-2 font-normal text-ink-muted">{latest.month}</span>
+          <span className="ml-2 font-normal text-ink-muted">{monthLabel}</span>
         </h2>
         <StatCarousel>
           <Stat
             label="Pemasukan"
             sen={latest.statement.income}
             previous={previous?.statement.income}
-            previousLabel={previous?.month}
+            previousLabel={previous ? formatMonthKey(previous.month) : undefined}
           />
           <Stat
             label="Pengeluaran"
             sen={latest.statement.spending}
             previous={previous?.statement.spending}
-            previousLabel={previous?.month}
+            previousLabel={previous ? formatMonthKey(previous.month) : undefined}
           />
           <Stat
             label="Tagihan"
             sen={latest.statement.bills}
             previous={previous?.statement.bills}
-            previousLabel={previous?.month}
+            previousLabel={previous ? formatMonthKey(previous.month) : undefined}
           />
           {scoped ? (
             <Stat
               label={`Saldo ${scoped.name}`}
               sen={scopedPoints[scopedPoints.length - 1]?.closing ?? 0n}
               previous={scopedPoints[scopedPoints.length - 2]?.closing}
-              previousLabel={scopedPoints[scopedPoints.length - 2]?.month}
-              info={`Saldo akhir ${latest.month} menurut catatan, termasuk perpindahan antar akun.`}
+              previousLabel={
+                scopedPoints.length > 1 ? formatMonthKey(scopedPoints[scopedPoints.length - 2].month) : undefined
+              }
+              info={`Saldo akhir ${monthLabel} menurut catatan, termasuk perpindahan antar akun.`}
             />
           ) : (
             <Stat
@@ -344,7 +347,7 @@ async function Dashboard({ akun }: { akun: string }) {
               label="Uang bisa dipakai"
               sen={latest.statement.sisaUang}
               previous={previous?.statement.sisaUang}
-              previousLabel={previous?.month}
+              previousLabel={previous ? formatMonthKey(previous.month) : undefined}
               info="Semua akun, turunan dari bulan sebelumnya. Berapa yang dipastikan bank ada di bagian Uangnya ada di mana."
             />
           )}
@@ -436,11 +439,11 @@ async function Dashboard({ akun }: { akun: string }) {
       <section aria-labelledby="perjalanan">
         <h2 id="perjalanan" className="mb-3 text-sm font-medium text-ink">
           Dari saldo awal ke sisa uang
-          <span className="ml-2 font-normal text-ink-muted">{latest.month}</span>
+          <span className="ml-2 font-normal text-ink-muted">{monthLabel}</span>
         </h2>
         <Waterfall
           statement={latest.statement}
-          caption={`Urutan yang membentuk sisa uang ${latest.month}`}
+          caption={`Urutan yang membentuk sisa uang ${monthLabel}`}
         />
       </section>
 
@@ -463,7 +466,7 @@ async function Dashboard({ akun }: { akun: string }) {
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="anggaran" className="text-sm font-medium text-ink">
             Anggaran dan realisasi
-            <span className="ml-2 font-normal text-ink-muted">{latest.month}</span>
+            <span className="ml-2 font-normal text-ink-muted">{monthLabel}</span>
           </h2>
           {/* The panel judges spending against a budget. Until this link
               existed, the only way to set one was a database client. A Link,
@@ -478,7 +481,7 @@ async function Dashboard({ akun }: { akun: string }) {
         <div className="space-y-4">
           <BudgetBullet
             review={budgetReview}
-            caption={`Per kategori, ${latest.month}`}
+            caption={`Per kategori, ${monthLabel}`}
             income={latest.statement.income}
             limit={BUDGET_ROWS}
             moreHref={`/anggaran?bulan=${latest.month}`}
@@ -496,7 +499,7 @@ async function Dashboard({ akun }: { akun: string }) {
       <section aria-labelledby="tagihan">
         <h2 id="tagihan" className="mb-3 text-sm font-medium text-ink">
           Tagihan rutin
-          <span className="ml-2 font-normal text-ink-muted">{latest.month}</span>
+          <span className="ml-2 font-normal text-ink-muted">{monthLabel}</span>
         </h2>
         <BillsPanel review={billsReview} />
       </section>
@@ -513,12 +516,12 @@ async function Dashboard({ akun }: { akun: string }) {
       <section aria-labelledby="aliran">
         <h2 id="aliran" className="mb-3 text-sm font-medium text-ink">
           Ke mana uangnya pergi
-          <span className="ml-2 font-normal text-ink-muted">{latest.month}</span>
+          <span className="ml-2 font-normal text-ink-muted">{monthLabel}</span>
         </h2>
         <Sankey
           nodes={flow.nodes}
           links={flow.links}
-          caption={`Aliran uang ${latest.month}`}
+          caption={`Aliran uang ${monthLabel}`}
           note={<FoldedCategories folded={flow.folded} into={flow.foldedInto} />}
         />
       </section>

@@ -17,7 +17,7 @@ export default async function LoginPage() {
     <main id="main" className="grid min-h-dvh place-items-center px-6 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">FiFoFun</p>
+          <p className="text-sm font-medium text-ink-faint">FiFoFun</p>
           {/* A large title, the same role the shell gives every other screen.
               This is the first thing anyone sees, and it was a rung smaller
               than the headings inside the application. */}

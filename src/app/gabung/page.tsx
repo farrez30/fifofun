@@ -29,7 +29,7 @@ export default async function JoinPage() {
     <main id="main" className="grid min-h-dvh place-items-center px-6 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-ink-faint">FiFoFun</p>
+          <p className="text-sm font-medium text-ink-faint">FiFoFun</p>
           <h1 className="mt-2 text-xl font-medium text-ink">
             Masukkan kode undanganmu
           </h1>

@@ -140,7 +140,7 @@ export function AdherenceBullet({ adherence, observedIncome, caption }: Props) {
                     </span>
                   ) : null}
                   {group.labels.join(' + ')}
-                  <span className="ml-2 rounded-xs border border-line px-1.5 py-0.5 text-xs uppercase tracking-wide text-ink-muted">
+                  <span className="ml-2 rounded-xs border border-line px-1.5 py-0.5 text-xs text-ink-muted">
                     {BOUND_TAG[group.bound]} {Math.round(group.share * 100)}%
                   </span>
                 </span>

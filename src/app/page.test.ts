@@ -342,7 +342,7 @@ describe('halaman Ringkasan', () => {
     for (const node of categories) {
       expect(typeof node.hue, `${node.id} has no hue`).toBe('number')
     }
-    expect(sankey.props.caption).toBe('Aliran uang 2026-08')
+    expect(sankey.props.caption).toBe('Aliran uang Agu 2026')
   })
 
   it('breaks down the month the trend chart ends on', async () => {
