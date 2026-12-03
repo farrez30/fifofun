@@ -2,7 +2,6 @@ import { formatMonthKey } from '@/lib/datetime'
 import type { FundCashflow, FundProgress, FundsReview } from '@/lib/ledger/funds'
 import { formatIdr, formatIdrCompact } from '@/lib/money'
 import { TargetForm } from './target-form'
-import { Coins } from '@phosphor-icons/react/dist/ssr/Coins'
 import { InfoTip } from '@/components/info-tip'
 import { Unavailable } from '@/components/unavailable'
 
@@ -81,7 +80,7 @@ export function FundsPanel({ review, idOf, caption, income, asOf }: Props) {
 
   if (funds.length === 0) {
     return (
-      <Unavailable glyph={Coins} title="Belum ada pos tabungan atau tujuan">
+      <Unavailable art="dana" title="Belum ada pos tabungan atau tujuan">
         <p>
           Buat satu di{' '}
           <a href="/pengaturan?bagian=kategori" className="text-accent underline underline-offset-2">

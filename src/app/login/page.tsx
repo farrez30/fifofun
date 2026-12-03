@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { Art } from '@/components/art'
 import { getUser } from '@/lib/auth/session'
 import { LoginForm } from './login-form'
 
@@ -17,7 +18,8 @@ export default async function LoginPage() {
     <main id="main" className="grid min-h-dvh place-items-center px-6 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-8">
-          <p className="text-sm font-medium text-ink-faint">FiFoFun</p>
+          <Art name="masuk" className="mb-6 h-20" />
+          <p className="block text-sm font-medium text-ink-faint">FiFoFun</p>
           {/* A large title, the same role the shell gives every other screen.
               This is the first thing anyone sees, and it was a rung smaller
               than the headings inside the application. */}

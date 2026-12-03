@@ -53,7 +53,6 @@ import { getUser } from '@/lib/auth/session'
 import { DashboardSkeleton } from './skeleton'
 import { RecomputeAdjustments } from './recompute-adjustments'
 import { findStaleAdjustments } from '@/lib/ledger/adjustments'
-import { Receipt } from '@phosphor-icons/react/dist/ssr/Receipt'
 import { BUTTON_PRIMARY } from '@/components/field-base'
 import { Unavailable } from '@/components/unavailable'
 
@@ -91,7 +90,7 @@ export const instant = false
 function EmptyState() {
   return (
     <Unavailable
-      glyph={Receipt}
+      art="beranda"
       heading
       title="Belum ada transaksi"
       action={
