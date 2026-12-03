@@ -248,7 +248,12 @@ function progressFor(
 }
 
 /**
- * Deadlines that will be missed first, then the biggest gap left to close.
+ * Deadlines that will be missed first, the soonest one at the very top, then
+ * the biggest gap left to close.
+ *
+ * Soonest before biggest because a goal due in three months and a goal due in
+ * six years are not asking for the same attention, however far apart their
+ * gaps are. A deadline that has already passed counts as zero months left.
  *
  * A pot with no target sorts last on purpose: nothing about it can be behind,
  * and putting it above a goal that is short would bury the one thing on the
@@ -257,6 +262,11 @@ function progressFor(
 function rank(a: FundProgress, b: FundProgress): number {
   const risk = (fund: FundProgress) => (fund.onTrack === false ? 0 : fund.target === null ? 2 : 1)
   if (risk(a) !== risk(b)) return risk(a) - risk(b)
+
+  if (a.onTrack === false && b.onTrack === false) {
+    const due = (fund: FundProgress) => fund.monthsLeft ?? Number.MAX_SAFE_INTEGER
+    if (due(a) !== due(b)) return due(a) - due(b)
+  }
 
   const left = (fund: FundProgress) => fund.remaining ?? 0n
   if (left(a) !== left(b)) return left(b) > left(a) ? 1 : -1
