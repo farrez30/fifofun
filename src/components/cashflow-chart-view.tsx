@@ -228,7 +228,10 @@ export function CashflowChartView({
           </div>
           <div className="flex items-baseline gap-2">
             <dt className="text-xs text-ink-faint">Masuk</dt>
-            <dd className="tnum font-mono text-sm text-under">{active.income.text}</dd>
+            <dd className="tnum font-mono text-sm text-under">
+              <span aria-hidden="true">+</span>
+              {active.income.text}
+            </dd>
           </div>
           <div className="flex items-baseline gap-2">
             <dt className="text-xs text-ink-faint">Keluar</dt>
@@ -335,7 +338,9 @@ export function CashflowChartView({
                           <Bar pct={month.income.pct} fill="bg-under" width="w-1/2" series="masuk" />
                           <Bar
                             pct={month.spending.pct}
-                            fill={month.overspent ? 'bg-over' : 'bg-accent'}
+                            // Neutral, not the accent: `under` is the accent since
+                            // ADR 0012, and two series in one hue are one series.
+                            fill={month.overspent ? 'bg-over' : 'bg-ink-muted'}
                             width="w-1/2"
                             series="keluar"
                           />
@@ -379,7 +384,7 @@ export function CashflowChartView({
         {mode === 'side' ? (
           <>
             <Key className="bg-under" label="Masuk" />
-            <Key className="bg-accent" label="Keluar" />
+            <Key className="bg-ink-muted" label="Keluar" />
             <Key className="bg-over" label="Keluar melebihi masuk" />
             <span className="flex items-center gap-1.5">
               <span aria-hidden="true" className="inline-block h-0 w-4 border-t border-dashed border-under" />

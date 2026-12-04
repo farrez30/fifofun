@@ -192,15 +192,18 @@
 
     Still teal, and still one accent. systemBlue is the default of every
     interface built to look like iOS, and teal is the one hue that makes this
-    one recognisable. `under` is systemMint rather than systemGreen for the
-    reason the original file gave: the teal-green was chosen so the pair is not
-    red and green. `warn` is systemYellow's accessible variant, which is a real
+    one recognisable. `under` is the accent itself (ADR 0012): one green, which
+    means "good" whether it is money in, a month that left something over, or a
+    budget still safe. It used to be systemMint so the pair would not be red
+    and green, and in light mode olive against red is close for a deutan reader
+    (deltaE 18 against mint's 52). So colour is never the only cue: every
+    figure drawn in `under` also carries a sign or a glyph. `warn` is systemYellow's accessible variant, which is a real
     amber; accessible systemOrange is #C93400 and would collide with `over`.
   */
   --color-accent: light-dark(#3f6b00, #c8f53a);
   --color-accent-strong: light-dark(#2d5000, #dcff6a);
   --color-over: var(--color-system-red);
-  --color-under: var(--color-system-mint);
+  --color-under: var(--color-accent);
   --color-warn: var(--color-system-yellow);
 
   /*
@@ -211,7 +214,7 @@
   */
   --color-accent-wash: light-dark(#e3efcc, #1f2a0a);
   --color-over-wash: light-dark(#fde8ea, #3e1917);
-  --color-under-wash: light-dark(#dbf0e9, #0b322a);
+  --color-under-wash: var(--color-accent-wash);
   --color-warn-wash: light-dark(#faefda, #3a2a08);
 
   /*

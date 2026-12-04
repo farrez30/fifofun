@@ -62,6 +62,16 @@ test.describe('pemasukan dan pengeluaran', () => {
     expect(Math.min(...spending)).toBeGreaterThan(0)
   })
 
+  test('draws money in and money out in colours a reader can tell apart', async ({ page }) => {
+    await open(page, 'cashflow')
+    const colourOf = (series: string) =>
+      page.locator(`[data-series="${series}"]`).first().evaluate((bar) => getComputedStyle(bar).backgroundColor)
+
+    // Each side's own colour is the only thing that names the bar: the two sit
+    // shoulder to shoulder with nothing printed on them.
+    expect(await colourOf('masuk')).not.toBe(await colourOf('keluar'))
+  })
+
   test('scales bars in proportion to the amounts', async ({ page }) => {
     await open(page, 'cashflow')
     const income = await heightsOf(page, '[data-series="masuk"]')

@@ -62,7 +62,9 @@ Arah visual diganti oleh ADR 0010 (2 Des 2026): kanvas hijau-hitam
 (`paper` #0b0e0c, `surface` #141a16), aksen **lime** #c8f53a di tema gelap dan
 **olive** #3f6b00 di tema terang. Nama token tidak berubah, jadi tombol, chip,
 dan batang ikut berganti warna tanpa disentuh. Teal dan systemBlue tidak dipakai
-lagi sebagai aksen; `under` tetap mint dan `over` tetap merah.
+lagi sebagai aksen; `over` tetap merah. Sejak ADR 0012 (4 Des 2026) `under` sama
+dengan aksen, jadi app hanya punya satu hijau, dan setiap angka berwarna `under`
+wajib membawa tanda + atau glyph.
 
 **Kokpit dan amplop** (ADR 0010). Beranda dibuka dengan `KokpitPanel`
 (`components/kokpit.tsx`): cincin porsi anggaran terpakai, angka yang aman
@@ -167,7 +169,10 @@ adalah klaim tentang berapa banyak yang boleh muncul bersama: tepat satu
 `BUTTON_PRIMARY`, paling banyak satu `BUTTON_TINTED` di dekatnya, dan
 `BUTTON_QUIET` serta `BUTTON_PLAIN` sebanyak yang dibutuhkan layar.
 
-Bentuknya kapsul, yang dijadikan default oleh iOS 26.
+Bentuknya persegi dengan sudut 10 px (`--radius-md`), sama dengan kolom isian
+dan kartu. Sampai Des 2026 bentuknya kapsul ala iOS 26, tapi kapsul di samping
+kartu bersudut terlihat dari dua bahasa bentuk. Kapsul sekarang hanya untuk
+segmented control.
 
 **Field teks adalah fill, bukan border.** Itu wujud field di iOS, dan itu juga
 yang menahan form berisi delapan field terbaca sebagai delapan kotak.
@@ -347,7 +352,16 @@ diketik tidak hilang oleh navigasi, dan dock Titik berangkat tetap di atas
 semua segmen karena semuanya dihitung darinya. Saringan Peta dan Laporan
 dilipat di setiap kunjungan, dengan satu baris ringkasan yang menyebut
 saringan yang aktif; terbuka, form tujuh kolom itu adalah layar HP pertama di
-setiap segmen. Ringkasan (beranda) sengaja tetap satu gulir.
+setiap segmen.
+
+Ringkasan (beranda) dulu sengaja satu gulir. Sejak 4 Des 2026 (riset
+`2026-12-04-pindah-stack-dan-audit-unslop.md`, temuan U6) bagian atasnya tetap,
+yaitu Kokpit, empat angka bulan, dan Perlu perhatian, karena itu jawaban "boleh
+belanja?". Sisanya empat segmen di bawahnya (Uang, Anggaran, Tren, Transaksi)
+lewat `SegmentNav` dan `?bagian=`, dan server hanya merender segmen yang
+terbuka, seperti Pengaturan, bukan seperti Laporan. Ini satu-satunya halaman
+yang segmennya tidak di bawah judul. Alasannya ukuran: satu gulir di produksi
+berarti 1 MB HTML dan 12 layar HP, padahal yang dibaca biasanya satu bagian.
 
 Daftar yang bisa ratusan baris dipaginasi dua puluh per halaman (`lib/paging.ts`,
 `components/pager.tsx`) dan tidak pernah dibentangkan seluruhnya: transaksi

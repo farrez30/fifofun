@@ -38,7 +38,7 @@ export function AccountScope({
       <ul className={`${SEGMENTED} flex-wrap`}>
         <li>
           <Link
-            href="/#tren"
+            href="/?bagian=tren#tren"
             aria-current={current === null ? 'true' : undefined}
             className={`${SEGMENT} ${current === null ? SEGMENT_ON : ''}`}
           >
@@ -49,7 +49,7 @@ export function AccountScope({
         {accounts.map((account) => (
           <li key={account.id}>
             <Link
-              href={`/?akun=${account.id}#tren`}
+              href={`/?akun=${account.id}&bagian=tren#tren`}
               aria-current={current === account.id ? 'true' : undefined}
               className={`${SEGMENT} ${current === account.id ? SEGMENT_ON : ''}`}
             >

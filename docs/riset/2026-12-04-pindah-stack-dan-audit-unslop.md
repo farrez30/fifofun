@@ -273,10 +273,12 @@ tersisa adalah sisa transisi dari palet lama dan ketidakkonsistenan antarlayar.
 | U9 | Semua tombol berbentuk pil penuh, sementara kartu bersudut 8 sampai 12 px | Buka, Tampilkan, Bagikan sebagai PDF, Impor, pilihan bulan | Radius kontrol 10 px, pil hanya untuk segmented control |
 
 **Status per 4 Des 2026.** U1, U2, U4, U5, dan U7 diperbaiki di PR "fix(ui):
-temuan unslop" dan dicek ulang dengan potret data dummy. U3 dan U9 menunggu
-Farrez: U3 membalik keputusan ADR 0010 (mint dipilih supaya pasangan positif dan
-negatif tidak merah-hijau), U9 menyentuh bentuk semua tombol. U6 dikerjakan
-bersama perampingan Beranda (bagian 7, PR 2). U8 tidak diubah: tampilan kontrol
+temuan unslop" dan dicek ulang dengan potret data dummy. U3 dan U9 diputuskan
+Farrez dari papan potret (ADR 0012): `under` sekarang sama dengan aksen, dengan
+tanda + di setiap angka masuk, dan tombol bersudut 10 px. U6 selesai di PR 2:
+bagian bawah Beranda jadi empat segmen dan hanya yang dibuka dirender (data
+dummy, build produksi: HTML 551 ke 254 KB, DOM 3.024 ke 1.262, tinggi 10.091 ke
+4.396 px; Lighthouse seluler median tiga kali 50 ke 76, TBT 1.334 ke 349 ms). U8 tidak diubah: tampilan kontrol
 tanggal mengikuti bahasa perangkat, jadi perlu dicek di HP Farrez dulu.
 
 Yang sudah baik dan tidak perlu diubah: Kokpit (satu elemen terang yang jelas),
