@@ -42,6 +42,15 @@ const nextConfig: NextConfig = {
     position: 'top-right',
   },
 
+  /*
+    The Rust statement reader (STATEMENT_PARSER=rust) reads its .wasm with fs
+    at request time rather than importing it, so the tracer cannot see it.
+    Named here, the upload route's function carries the file on Vercel.
+  */
+  outputFileTracingIncludes: {
+    '/impor/unggah': ['./src/lib/statement/wasm/fifofun_statement.wasm'],
+  },
+
   experimental: {
     /*
       Holds a failed navigation or Server Action pending instead of throwing, and

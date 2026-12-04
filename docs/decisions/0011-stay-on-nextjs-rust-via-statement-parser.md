@@ -43,6 +43,13 @@ not corrected.)
   flag until its output matches the TypeScript one on every sample statement.
 - The repo gains a second toolchain (Rust, wasm-pack) in CI and the Vercel build.
 - Leaving Vercel Hobby becomes necessary only if the app goes public commercially.
+- Addendum, as built (`crates/fifofun-statement`): no wasm-pack and no Rust on
+  Vercel. The `.wasm` is committed, CI rebuilds it with rustc 1.100.1 and fails
+  on any byte of difference, and the import uses it only when
+  `STATEMENT_PARSER=rust`. Reproducing it byte for byte on Windows and Linux
+  ruled out dependencies with build scripts or proc macros (serde_json,
+  wasm-bindgen), so the module has its own JSON and a plain WebAssembly ABI.
+  `pnpm emas:statement <folder>` compares both pipelines on real statements.
 - Revisit if mobile Lighthouse stays below 70 after the payload work (that points
   at React's runtime and raises B), or if Farrez puts a Rust career ahead of the
   app moving forward (raises C).

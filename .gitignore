@@ -86,3 +86,6 @@ public/_axe.js
 # where `git add -A` picks them up; one already reached a commit that way.
 *.tmp.mjs
 *.tmp.ts
+
+# Rust build output; the committed WebAssembly lives in src/lib/statement/wasm/
+/crates/*/target/

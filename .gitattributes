@@ -3,6 +3,7 @@
 *.jpg binary
 *.ico binary
 *.woff2 binary
+*.wasm binary
 standar/hooks/** text eol=lf
 standar/modul/** text eol=lf
 standar/skills/** text eol=lf

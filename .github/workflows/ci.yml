@@ -200,6 +200,42 @@ jobs:
       - name: Query layer
         run: pnpm test:db
 
+  statement-wasm:
+    name: Rust statement reader
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # rustup is already on the runner, so no third-party action. The exact
+      # version matters: the committed .wasm is only reproducible with it, and
+      # the build script refuses any other.
+      - name: Rust 1.100.1
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+
+      - name: Unit tests
+        run: cargo test --locked
+        working-directory: crates/fifofun-statement
+
+      # Vercel serves the committed module and never builds it, so a change to
+      # the Rust without a rebuilt .wasm would ship the old code. Rebuild and
+      # insist nothing moved.
+      - name: Rebuild the module
+        run: node scripts/build-statement-wasm.mjs
+
+      - name: Committed module matches the source
+        run: |
+          git diff --exit-code -- src/lib/statement/wasm
+          test -z "$(git status --porcelain -- src/lib/statement/wasm)"
+
   audit:
     name: Dependency audit
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false

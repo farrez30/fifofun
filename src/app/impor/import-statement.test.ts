@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SESSION_EXPIRED } from '@/lib/actions'
 import { readXlsx } from '@/lib/xlsx'
 import { ENCRYPTED_WORKBOOK, ENCRYPTED_WORKBOOK_PASSWORD } from '@/lib/xlsx/fixtures/encrypted-workbook'
+import { defaultBody, headerRows } from '@/lib/statement/fixtures/statement-sheet'
+import { workbookFromRows } from '@/lib/statement/fixtures/workbook'
 import { createScopeStub } from '@/test/scope-stub'
 
 /**
@@ -360,5 +362,59 @@ describe('importStatement', () => {
     await importStatement(formWith(statementFile()))
 
     expect(revalidateTag).not.toHaveBeenCalled()
+  })
+})
+
+describe('importStatement with STATEMENT_PARSER=rust', () => {
+  // The Rust build is not mocked: these run the real WebAssembly, and the
+  // TypeScript parser and converter, which are mocked, must not be reached.
+  beforeEach(() => {
+    process.env.STATEMENT_PARSER = 'rust'
+    return () => {
+      delete process.env.STATEMENT_PARSER
+    }
+  })
+
+  const withPassword = (password: string) => {
+    const data = formWith(new File([new Uint8Array(ENCRYPTED_WORKBOOK)], 'agustus.xlsx'))
+    data.append('password', password)
+    return data
+  }
+
+  it('asks again when the password is wrong', async () => {
+    stub.queue({ id: 'h1' })
+
+    const result = await importStatement(withPassword('salah'))
+
+    expect(result).toMatchObject({ ok: false, needsPassword: true, message: 'Kata sandinya belum cocok.' })
+    expect(parseMandiriStatement).not.toHaveBeenCalled()
+  })
+
+  it('opens it with the right password and reports what the parser says about the sheet inside', async () => {
+    stub.queue({ id: 'h1' })
+
+    const result = await importStatement(withPassword(ENCRYPTED_WORKBOOK_PASSWORD))
+
+    // The fixture is a workbook, not a Mandiri statement.
+    expect(result.message).toBe('Berkasnya tidak bisa dibaca sebagai e-Statement Mandiri.')
+    expect(result.detail).toBe('Tabel transaksinya tidak ditemukan')
+    expect(parseMandiriStatement).not.toHaveBeenCalled()
+  })
+
+  it('imports a statement end to end without the TypeScript pipeline', async () => {
+    lookups()
+    stub.queue({ id: 'batch1' })
+    stub.queue([])
+
+    const result = await importStatement(
+      formWith(new File([new Uint8Array(workbookFromRows([...headerRows(), ...defaultBody()]))], 'maret.xlsx')),
+    )
+
+    expect(result.ok).toBe(true)
+    expect(result.message).toMatch(/saldonya cocok sampai ke sen terakhir/)
+    expect(parseMandiriStatement).not.toHaveBeenCalled()
+    expect(statementToLedger).not.toHaveBeenCalled()
+    const insert = stub.calls.find((call) => call.sql.includes('INSERT INTO public.transactions'))
+    expect(JSON.parse(String(insert?.params[0]))).toHaveLength(3)
   })
 })
