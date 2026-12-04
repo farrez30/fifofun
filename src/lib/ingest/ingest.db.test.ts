@@ -23,7 +23,7 @@ if (!['localhost', '127.0.0.1', '::1'].includes(host)) {
 
 const { asService, insertInto, sql } = await import('@/db/query')
 const { ingest, ASK_WITHIN_MS } = await import('./write')
-const { answerPrompt, findTypedCategory, ruleFromPrompt, suggestedCategories, awaitText, waitingPrompt } = await import('./answer')
+const { answerPrompt, findTypedCategory, merchantWords, ruleFromPrompt, suggestedCategories, awaitText, waitingPrompt } = await import('./answer')
 const { foldEmailTwins } = await import('./fold')
 const { parseItems } = await import('./contract')
 
@@ -147,6 +147,15 @@ describe('writing money items', () => {
     await run(money({ merchant: 'PLN PRABAYAR', note: '' }))
     const [row] = await emailRows()
     expect(row).toMatchObject({ category_id: listrik, cashflow: 'bills', needs_review: true })
+  })
+
+  it('turns the Agent OS hint into a first guess when no rule matched, still for review', async () => {
+    await run(money({ category_hint: 'Food' }), money({ category_hint: 'Unknown', ref: 'MDR-hint-none-01' }))
+    const rows = await emailRows()
+    expect(rows.map((r) => [r.category_id, r.needs_review])).toEqual([
+      [makan, true],
+      [null, true],
+    ])
   })
 
   it('records income on the destination side', async () => {
@@ -317,6 +326,28 @@ describe('answering', () => {
     const suggestions = await suggestedCategories(asService, home, prompt!.id)
     expect(suggestions[0]!.id).toBe(jajan)
     expect(suggestions.map((s) => s.id)).not.toContain(gaji)
+  })
+
+  it('suggests what a differently spelled copy of the merchant was filed under', async () => {
+    // Mandiri's email and BCA's spell one shop differently; the shared word is enough.
+    await asService.rows(sql`
+      INSERT INTO public.transactions (household_id, occurred_at, description, amount, cashflow, category_id, from_account_id, source, confirmed_at)
+      VALUES (${home}, ${new Date(RECENT - 86_400_000).toISOString()}, 'Resto Crisbar Mrcbuana JAKARTA BARAT', 100, 'spending', ${makan}, ${mandiri}, 'manual', now())`)
+    // Jajan is used more overall, so only the merchant match can put Makan/minum first.
+    for (const name of ['KEDAI SATU', 'KEDAI DUA', 'KEDAI TIGA']) {
+      await asService.rows(sql`
+        INSERT INTO public.transactions (household_id, occurred_at, description, amount, cashflow, category_id, from_account_id, source, confirmed_at)
+        VALUES (${home}, ${new Date(RECENT - 86_400_000).toISOString()}, ${name}, 100, 'spending', ${jajan}, ${mandiri}, 'manual', now())`)
+    }
+    await run(money({ merchant: 'AYAM CRISBAR MERCUBUANA', ref: 'MDR-crisbar-0001' }))
+    const [prompt] = await prompts()
+    expect((await suggestedCategories(asService, home, prompt!.id))[0]!.id).toBe(makan)
+  })
+
+  it('does not treat a shared place or channel word as the same merchant', () => {
+    expect(merchantWords('APOTEK SEHAT JAKARTA BARAT')).toEqual(['apotek', 'sehat'])
+    expect(merchantWords('Resto Crisbar Mrcbuana JAKARTA BARAT')).toEqual(['mrcbuana', 'crisbar'])
+    expect(merchantWords('QRIS 50% OFF')).toEqual([])
   })
 
   it('makes a rule from an answer, once', async () => {

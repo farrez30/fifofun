@@ -241,9 +241,28 @@ export async function categoryOptions(db: Scope, householdId: string, promptId: 
   return rows.filter((row) => directionOf(row.cashflow) === direction).map(({ id, name }) => ({ id, name }))
 }
 
+/*
+  Words that say where or how a payment happened rather than who was paid.
+  Banks spell the same shop differently ("Resto Crisbar Mrcbuana" from Mandiri,
+  "AYAM CRISBAR MERCUBUANA" from BCA), so history is also matched on the words
+  that are left, and these would match half the ledger.
+*/
+const PLACE_WORDS = new Set([
+  'jakarta', 'barat', 'timur', 'selatan', 'utara', 'pusat', 'bandung', 'depok', 'tangerang', 'bekasi', 'bogor',
+  'indonesia', 'resto', 'restoran', 'restaurant', 'warung', 'store', 'payment', 'pembayaran', 'transfer',
+  'merchant', 'debit', 'kredit', 'cabang', 'plaza', 'official', 'online', 'indomaret', 'alfamart',
+])
+
+/** The distinctive words of a merchant description: five letters or more, no place or channel words. */
+export function merchantWords(description: string): string[] {
+  const words = description.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 5 && !PLACE_WORDS.has(w))
+  return [...new Set(words)].sort((a, b) => b.length - a.length).slice(0, 3)
+}
+
 /**
  * Up to `limit` likely categories for a prompt, best first: the importer's own
- * guess (a rule), then what the same merchant was filed under before, then the
+ * guess (a rule or Agent OS's hint), then what the same merchant was filed
+ * under before (same description, then sharing a distinctive word), then the
  * household's most used categories in the same direction.
  */
 export async function suggestedCategories(
@@ -274,6 +293,18 @@ export async function suggestedCategories(
       AND occurred_at > now() - interval '365 days'
     GROUP BY category_id ORDER BY count(*) DESC LIMIT 3`)
   history.forEach((h) => add(h.category_id))
+
+  const words = merchantWords(row.description)
+  if (words.length > 0) {
+    // Letters only, so a word can never carry a LIKE wildcard of its own.
+    const similar = await db.rows<{ category_id: string }>(sql`
+      SELECT category_id FROM public.transactions
+      WHERE household_id = ${householdId} AND deleted_at IS NULL AND confirmed_at IS NOT NULL
+        AND category_id IS NOT NULL AND occurred_at > now() - interval '365 days'
+        AND (${sql.join(words.map((w) => sql`lower(description) LIKE ${`%${w}%`}`), sql` OR `)})
+      GROUP BY category_id ORDER BY count(*) DESC LIMIT 3`)
+    similar.forEach((h) => add(h.category_id))
+  }
 
   for (const option of options) add(option.id)
   return picked
