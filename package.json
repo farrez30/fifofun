@@ -12,6 +12,8 @@
     "test:coverage": "vitest run --coverage",
     "test:db": "vitest run --config vitest.db.config.mts",
     "typecheck": "next typegen && tsc --noEmit",
+    "build:wasm": "node scripts/build-statement-wasm.mjs",
+    "emas:statement": "tsx scripts/emas-statement.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:studio": "drizzle-kit studio",

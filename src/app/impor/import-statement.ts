@@ -10,7 +10,13 @@ import { ruleAgreesWithDirection } from '@/lib/ledger/direction'
 import { firstMatch, type Rule } from '@/lib/ledger/rules'
 import { DEFAULT_CATEGORY_BY_KIND } from '@/lib/ledger/seed-data'
 import { parseMandiriStatement, StatementParseError } from '@/lib/statement/mandiri-xlsx'
-import { statementToLedger, WALLET_ACCOUNT_KEYS } from '@/lib/statement/to-ledger'
+import { statementToLedger, WALLET_ACCOUNT_KEYS, type ConversionOptions } from '@/lib/statement/to-ledger'
+import {
+  decryptWorkbookRust,
+  parseStatementRust,
+  plainWorkbookRust,
+  statementToLedgerRust,
+} from '@/lib/statement/rust'
 import { insertInto, json, sql, type Row, type Scope } from '@/db/query'
 import { userScope } from '@/lib/auth/session'
 import { SESSION_EXPIRED, WRITE_FAILED } from '@/lib/actions'
@@ -189,6 +195,8 @@ export async function importStatement(formData: FormData): Promise<ImportReport>
       who can reach the route.
     */
     let workbook: Uint8Array = bytes
+    // ADR 0011: the Rust build of the same pipeline, off unless asked for.
+    let rustWorkbook = process.env.STATEMENT_PARSER === 'rust' ? plainWorkbookRust(bytes) : null
     if (!zip) {
       if (!isEncryptedWorkbook(bytes)) {
         return fail(
@@ -217,7 +225,8 @@ export async function importStatement(formData: FormData): Promise<ImportReport>
       }
       if (password.length > MAX_PASSWORD_LENGTH) return wrongPassword
       try {
-        workbook = decryptWorkbook(bytes, password)
+        if (rustWorkbook) rustWorkbook = decryptWorkbookRust(bytes, password)
+        else workbook = decryptWorkbook(bytes, password)
       } catch (error) {
         if (error instanceof WrongPasswordError) return wrongPassword
         if (error instanceof UnsupportedWorkbookError) {
@@ -232,7 +241,7 @@ export async function importStatement(formData: FormData): Promise<ImportReport>
 
     let statement
     try {
-      statement = parseMandiriStatement(readXlsx(workbook))
+      statement = rustWorkbook ? parseStatementRust(rustWorkbook) : parseMandiriStatement(readXlsx(workbook))
     } catch (error) {
       return fail(
         'Berkasnya tidak bisa dibaca sebagai e-Statement Mandiri.',
@@ -352,20 +361,20 @@ export async function importStatement(formData: FormData): Promise<ImportReport>
 
     const ownIdentifiers = ((bank.own_identifiers as string[] | null) ?? []).filter(Boolean)
 
-    const { entries, classifications, passThroughIds, review, walletCoverage } = statementToLedger(
-      statement,
-      {
-        ownIdentifiers,
-        ownAccounts: Object.keys(byNumber),
-        employerNames: [],
-        accounts: {
-          bankAccountId: 'mandiri',
-          cashAccountId: 'cash',
-          wallets: WALLET_ACCOUNT_KEYS,
-          byNumber,
-        },
+    const conversionOptions: ConversionOptions = {
+      ownIdentifiers,
+      ownAccounts: Object.keys(byNumber),
+      employerNames: [],
+      accounts: {
+        bankAccountId: 'mandiri',
+        cashAccountId: 'cash',
+        wallets: WALLET_ACCOUNT_KEYS,
+        byNumber,
       },
-    )
+    }
+    const { entries, classifications, passThroughIds, review, walletCoverage } = rustWorkbook
+      ? statementToLedgerRust(rustWorkbook, conversionOptions)
+      : statementToLedger(statement, conversionOptions)
 
     stage = 'menyimpan'
 
