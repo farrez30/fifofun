@@ -42,9 +42,10 @@ hapus kuncinya dari berkas.
 | `BETTER_AUTH_URL` | Production, Preview | Production: domain produksi. Preview: satu origin https tetap, misalnya alias `fifofun-git-main-…` |
 | `BETTER_AUTH_SECRET` | Production, Preview | 32 byte acak, berbeda per environment; menggantinya mengeluarkan semua orang |
 | `NEXT_PUBLIC_SITE_URL` | Production | domain final, tanpa garis miring di ujung |
-| `TELEGRAM_BOT_TOKEN` | Production | @BotFather |
-| `TELEGRAM_WEBHOOK_SECRET` | Production | string acak panjang buatan sendiri |
-| `TELEGRAM_ALLOWED_CHAT_IDS` | Production | id chat yang boleh menulis, dipisah koma |
+| `TELEGRAM_BOT_TOKEN` | Production | token @ayam_pod_bot, bot Hermes di grup Ayam Pod HQ ([ADR 0014](decisions/0014-questions-in-ayam-pod-hq.md)) |
+| `TELEGRAM_WEBHOOK_SECRET` | Production | string acak panjang buatan sendiri; plugin `ayam-hq` mengirimkannya saat meneruskan ketukan |
+| `TELEGRAM_ALLOWED_CHAT_IDS` | Production | id chat yang boleh menulis, dipisah koma; `chat/topik` untuk grup bertopik, misalnya `-1006014851877/4` |
+| `TELEGRAM_ALLOWED_USER_IDS` | Production | id pengguna Telegram yang boleh mengetuk tombol; wajib bila chat-nya grup |
 | `TELEGRAM_HOUSEHOLD_ID` | Production | uuid rumah tangga tujuan bot |
 | `INGEST_TOKEN_SHA256` | Production | sha256 (hex) token Agent OS untuk `/api/impor/email`; tokennya sendiri hanya di ayam-pod ([ADR 0012](decisions/0012-bank-emails-pushed-by-agent-os.md)) |
 | `INGEST_HOUSEHOLD_ID` | Production | uuid rumah tangga tujuan mutasi dari email, sama dengan `TELEGRAM_HOUSEHOLD_ID` |
@@ -59,19 +60,24 @@ migrasi dan seed, yang dijalankan dari laptop.
 benar akan diam-diam ditutupi oleh yang salah. Tidak menyetelnya membuat
 kesalahan itu berisik, yang jauh lebih baik.
 
-**Empat variabel Telegram itu satu paket.** Webhook menulis sebagai pemilik
+**Variabel Telegram itu satu paket.** Webhook menulis sebagai pemilik
 database dan karena itu melewati row level security, jadi secret dan
 allowlist-lah yang berdiri antara URL publik dan baris orang lain. Setel
-keempatnya, atau kosongkan keempatnya: tanpa `TELEGRAM_WEBHOOK_SECRET`
+semuanya, atau kosongkan semuanya: tanpa `TELEGRAM_WEBHOOK_SECRET`
 endpoint-nya menolak semua permintaan dengan 503, yang memang perilaku yang
 diinginkan.
 
-**Mutasi dari email butuh bot Telegram untuk bertanya.** Tanpa empat variabel
+**Mutasi dari email butuh bot Telegram untuk bertanya.** Tanpa variabel
 Telegram, `/api/impor/email` tetap menyimpan baris (masuk Tinjau), hanya tidak
 ada yang ditanyakan. Tanpa `INGEST_TOKEN_SHA256` atau `INGEST_HOUSEHOLD_ID`,
-ketiga endpoint Agent OS menolak dengan 401 atau 503. Webhook bot harus
-menerima `callback_query` (tombol), jadi `allowed_updates` di `setWebhook`
-berisi `message` dan `callback_query`.
+ketiga endpoint Agent OS menolak dengan 401 atau 503.
+
+**Jangan pernah memanggil `setWebhook` dengan token @ayam_pod_bot.** Bot itu
+dipegang Hermes di VPS ayam-pod lewat polling. Webhook dari FiFoFun akan
+memutus Hermes dari semua pesannya. Ketukan tombol pertanyaan FiFoFun sampai
+ke `/api/telegram` lewat plugin `ayam-hq`, yang meneruskannya dengan
+`TELEGRAM_WEBHOOK_SECRET` ([ADR 0014](decisions/0014-questions-in-ayam-pod-hq.md)).
+FiFoFun hanya mengirim dan menyunting pesan dengan token itu.
 
 **`BETTER_AUTH_URL` tidak harus sama dengan URL yang dibuka orang.** Tidak ada
 route `/api/auth` di app ini; masuk dan keluar lewat server action di

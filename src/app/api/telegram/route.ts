@@ -6,7 +6,7 @@ import { txTag } from '@/lib/queries/tags'
 import { formatIdr } from '@/lib/money'
 import { isFailure, parseQuickEntry } from '@/lib/telegram/parse'
 import { CASHFLOW_TYPES } from '@/lib/ledger/types'
-import { allowedChats } from '@/lib/telegram/api'
+import { allowedChats, userAllowed } from '@/lib/telegram/api'
 import { handleCallback, handleTypedAnswer, type CallbackQuery } from '@/lib/telegram/answers'
 
 /**
@@ -18,9 +18,10 @@ import { handleCallback, handleTypedAnswer, type CallbackQuery } from '@/lib/tel
  *
  *   1. The secret token Telegram echoes back on every delivery. Compared in
  *      constant time, because a byte-by-byte comparison leaks the prefix.
- *   2. An explicit allowlist of chat ids. Knowing the bot's username is enough
- *      to message it, so authentication of the *sender* cannot come from
- *      Telegram alone.
+ *   2. An explicit allowlist of chat ids, and of user ids when the chat is a
+ *      group (everyone in a group shares its chat id). Knowing the bot's
+ *      username is enough to message it, so authentication of the *sender*
+ *      cannot come from Telegram alone.
  *   3. A rate limit, so a leaked token cannot be used to fill the ledger.
  *
  * Writes here run as the database owner (`asService`) and therefore bypass row
@@ -40,6 +41,7 @@ interface TelegramUpdate {
     message_id: number
     date: number
     chat: { id: number }
+    from?: { id: number }
     text?: string
   }
 }
@@ -126,7 +128,7 @@ export async function POST(request: Request) {
   const callback = update.callback_query
   if (callback?.message) {
     const callbackChat = String(callback.message.chat.id)
-    if (!allowedChats().has(callbackChat) || !withinRateLimit(callbackChat)) {
+    if (!allowedChats().has(callbackChat) || !userAllowed(callback.from?.id) || !withinRateLimit(callbackChat)) {
       return NextResponse.json({ ok: true })
     }
     const householdId = process.env.TELEGRAM_HOUSEHOLD_ID
@@ -148,7 +150,7 @@ export async function POST(request: Request) {
     stranger's message into a retry loop. Saying nothing also avoids confirming
     that the bot is live and connected to anything.
   */
-  if (!allowedChats().has(chatId)) return NextResponse.json({ ok: true })
+  if (!allowedChats().has(chatId) || !userAllowed(message.from?.id)) return NextResponse.json({ ok: true })
 
   if (!withinRateLimit(chatId)) {
     await reply(message.chat.id, 'Terlalu banyak pesan dalam semenit. Coba lagi sebentar lagi.')
