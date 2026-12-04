@@ -1,0 +1,31 @@
+[package]
+name = "fifofun-statement"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+description = "The Mandiri e-Statement import pipeline of FiFoFun, compiled to WebAssembly"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Exact pins: the committed .wasm is checked byte for byte in CI, so a silent
+# minor bump would show up as a diff nobody asked for.
+#
+# No crate with a build script or a proc macro belongs here. Cargo hashes the
+# host triple of those into the metadata of everything that depends on them,
+# which changes symbol names, and with them function order, between a Windows
+# and a Linux build. That rules out serde_json and wasm-bindgen; see json.rs.
+[dependencies]
+aes = "=0.9.4"
+cbc = "=0.2.1"
+sha1 = "=0.11.0"
+sha2 = "=0.11.3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false
+strip = true
+panic = "abort"
