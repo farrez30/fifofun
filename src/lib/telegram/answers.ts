@@ -12,7 +12,7 @@ import {
   type PromptMessage,
 } from '@/lib/ingest/answer'
 import { closeMessages, outcomeLine, refreshMessages, showPage } from '@/lib/ingest/ask'
-import { telegram } from './api'
+import { inChat, telegram } from './api'
 import { escapeHtml, packId, parseCallback } from './prompt-view'
 
 /**
@@ -24,12 +24,30 @@ import { escapeHtml, packId, parseCallback } from './prompt-view'
 export interface CallbackQuery {
   id: string
   data?: string
+  from?: { id: number }
   message?: { message_id: number; chat: { id: number } }
 }
 
 /** Telegram keeps a spinner on the button until this is called, so it always is. */
-async function toast(callbackId: string, text?: string): Promise<void> {
-  await telegram('answerCallbackQuery', { callback_query_id: callbackId, ...(text ? { text } : {}) })
+async function toast(callbackId: string, text?: string, alert = false): Promise<void> {
+  await telegram('answerCallbackQuery', {
+    callback_query_id: callbackId,
+    ...(text ? { text } : {}),
+    ...(alert ? { show_alert: true } : {}),
+  })
+}
+
+/**
+ * Swaps the tapped question's buttons for one that says it is saving, so a
+ * second tap cannot land while the first is still on its way. Settling the
+ * answer replaces it again; a failure puts the real buttons back.
+ */
+async function showSaving(here: PromptMessage): Promise<void> {
+  await telegram('editMessageReplyMarkup', {
+    chat_id: here.chat,
+    message_id: here.message,
+    reply_markup: { inline_keyboard: [[{ text: 'Menyimpan…', callback_data: 'fifofun:tunggu' }]] },
+  })
 }
 
 async function settle(householdId: string, promptId: string, result: AnswerResult, here: PromptMessage, offerRule: boolean) {
@@ -59,8 +77,8 @@ export async function handleCallback(householdId: string, query: CallbackQuery):
       await toast(query.id)
       if (ok) {
         await telegram('sendMessage', {
-          chat_id: here.chat,
-          text: 'Ketik nama kategorinya, misalnya <code>makan</code>.',
+          ...inChat(here.chat),
+          text: 'Balas pesan ini dengan nama kategorinya, misalnya <code>makan</code>.',
           parse_mode: 'HTML',
           reply_to_message_id: here.message,
         })
@@ -76,7 +94,7 @@ export async function handleCallback(householdId: string, query: CallbackQuery):
           message_id: here.message,
           reply_markup: { inline_keyboard: [] },
         })
-        await telegram('sendMessage', { chat_id: here.chat, text: `Mulai sekarang, ${escapeHtml(made)}.`, parse_mode: 'HTML' })
+        await telegram('sendMessage', { ...inChat(here.chat), text: `Mulai sekarang, ${escapeHtml(made)}.`, parse_mode: 'HTML' })
       }
       return
     }
@@ -89,11 +107,19 @@ export async function handleCallback(householdId: string, query: CallbackQuery):
           : parsed.action === 'spending'
             ? { type: 'spending' }
             : { type: 'skip' }
-    const result = await answerPrompt(asService, householdId, parsed.prompt, choice, 'telegram')
-    await toast(query.id, result.status === 'refused' ? result.message.slice(0, 190) : undefined)
+    await showSaving(here)
+    let result: AnswerResult
+    try {
+      result = await answerPrompt(asService, householdId, parsed.prompt, choice, 'telegram')
+    } catch (error) {
+      await refreshMessages(asService, householdId, parsed.prompt, [here]).catch(() => {})
+      throw error
+    }
+    await toast(query.id, result.status === 'refused' ? result.message.slice(0, 190) : undefined, result.status === 'refused')
+    if (result.status === 'refused') await refreshMessages(asService, householdId, parsed.prompt, [here])
     await settle(householdId, parsed.prompt, result, here, result.status === 'applied' && parsed.action === 'category')
   } catch (error) {
-    await toast(query.id, 'Gagal menyimpan. Coba lagi.')
+    await toast(query.id, 'Gagal menyimpan, belum tercatat. Coba ketuk lagi.', true)
     throw error
   }
 }
@@ -110,14 +136,14 @@ export async function handleTypedAnswer(householdId: string, chat: string, text:
   if (found.length === 1) {
     const result = await answerPrompt(asService, householdId, promptId, { type: 'category', categoryId: found[0]!.id }, 'telegram')
     await settle(householdId, promptId, result, { chat, message: 0 }, false)
-    await telegram('sendMessage', { chat_id: chat, text: escapeHtml(outcomeLine(result, 'telegram')), parse_mode: 'HTML' })
+    await telegram('sendMessage', { ...inChat(chat), text: escapeHtml(outcomeLine(result, 'telegram')), parse_mode: 'HTML' })
     return true
   }
 
   const p = packId(promptId)
   const options = found.slice(0, 8)
   await telegram('sendMessage', {
-    chat_id: chat,
+    ...inChat(chat),
     text: options.length
       ? `Ada ${found.length} kategori yang cocok dengan "${escapeHtml(text)}". Pilih satu:`
       : `Tidak ada kategori bernama "${escapeHtml(text)}". Ketik lagi, atau pilih dari daftar.`,

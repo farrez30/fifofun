@@ -1,7 +1,7 @@
 import { sql, type Scope } from '@/db/query'
 import { directionOf } from '@/lib/ledger/direction'
 import type { CashflowType } from '@/lib/ledger/types'
-import { allowedChats, telegram } from '@/lib/telegram/api'
+import { chatTargets, inChat, telegram } from '@/lib/telegram/api'
 import {
   answeredKeyboard,
   escapeHtml,
@@ -93,15 +93,15 @@ export async function loadView(db: Scope, householdId: string, promptId: string)
 
 /** Sends each new question to every allowed chat. Returns how many messages went out. */
 export async function sendPrompts(db: Scope, householdId: string, promptIds: string[]): Promise<number> {
-  const chats = [...allowedChats()]
+  const chats = chatTargets()
   if (chats.length === 0 || !process.env.TELEGRAM_BOT_TOKEN) return 0
   let sent = 0
   for (const promptId of promptIds) {
     const view = await loadView(db, householdId, promptId)
     if (!view) continue
-    for (const chat of chats) {
+    for (const { chat } of chats) {
       const message = await telegram<{ message_id: number }>('sendMessage', {
-        chat_id: chat,
+        ...inChat(chat),
         text: promptText(view),
         parse_mode: 'HTML',
         reply_markup: { inline_keyboard: promptKeyboard(view) },

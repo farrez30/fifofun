@@ -346,4 +346,53 @@ describe('buttons (ADR 0012)', () => {
     const response = await POST(request(tap(`s:${PROMPT}`)))
     expect(response.status).toBe(200)
   })
+
+  it('shows that it is saving before it writes the answer', async () => {
+    await POST(request(tap(`s:${PROMPT}`)))
+    expect(sentMethods()[0]).toBe('editMessageReplyMarkup')
+    const [, options] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit]
+    expect(String(options.body)).toContain('Menyimpan')
+  })
+
+  it('tells the tapper when saving failed, as an alert they cannot miss', async () => {
+    failing = 'insert'
+    await POST(request(tap(`s:${PROMPT}`)))
+    const toasts = vi.mocked(fetch).mock.calls
+      .filter(([url]) => String(url).endsWith('/answerCallbackQuery'))
+      .map(([, options]) => JSON.parse(String((options as RequestInit).body)))
+    expect(toasts.at(-1)).toMatchObject({ show_alert: true })
+    expect(toasts.at(-1).text).toContain('Gagal menyimpan')
+  })
+})
+
+describe('a group with topics, such as Ayam Pod HQ', () => {
+  const GROUP = -1006014851877
+  const FARREZ = 486303922
+  const PROMPT = 'Pyoc5bZNTn-KmwwdLj9KWw'
+  const tap = (from: number) => ({
+    callback_query: { id: 'cb-2', data: `s:${PROMPT}`, from: { id: from }, message: { message_id: 9, chat: { id: GROUP } } },
+  })
+
+  beforeEach(() => {
+    vi.stubEnv('TELEGRAM_ALLOWED_CHAT_IDS', `${GROUP}/4`)
+    vi.stubEnv('TELEGRAM_ALLOWED_USER_IDS', String(FARREZ))
+  })
+
+  it('takes a tap from Farrez', async () => {
+    await POST(request(tap(FARREZ)))
+    expect(stub.calls.length).toBeGreaterThan(0)
+  })
+
+  it('ignores a tap from anyone else in the group, without touching the database', async () => {
+    // Every member of a group shares its chat id, so the chat alone proves nothing.
+    await POST(request(tap(111222333)))
+    expect(stub.calls).toEqual([])
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('ignores a typed message from anyone else in the group', async () => {
+    const typed = message('50rb kopi', GROUP)
+    await POST(request({ message: { ...typed.message, from: { id: 111222333 } } }))
+    expect(written()).toEqual([])
+  })
 })
