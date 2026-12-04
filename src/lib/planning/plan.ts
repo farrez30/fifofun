@@ -1,4 +1,13 @@
 import { z } from 'zod'
+
+/*
+  The planner runs this module in the browser too. zod probes for `eval` with
+  `new Function`, which the CSP blocks; the throw is swallowed, but Chrome files
+  it as a violation and the Lighthouse best-practices score drops. `jitless`
+  skips the probe (zod documents it for strict CSPs). Browser only: the server
+  has no CSP to trip and keeps the faster compiled path.
+*/
+if (typeof window !== 'undefined') z.config({ jitless: true })
 import { FRAMEWORKS, type SchoolTrack } from './constants'
 import type { ChildPlan } from './children'
 import type { LifestyleTier } from './lifestyle'

@@ -1,6 +1,8 @@
 /**
  * The dashboard's shape, empty. Shared by the in-page Suspense fallback and
- * the route's loading.tsx, so both doors show the same room.
+ * the route's loading.tsx, so both doors show the same room. Tall enough to
+ * fill a phone: a shorter one leaves the footer in view, and the real page
+ * pushes it off the screen as a layout shift.
  */
 export function DashboardSkeleton() {
   return (
@@ -15,6 +17,7 @@ export function DashboardSkeleton() {
       </div>
       <div className="skeleton squircle border border-line h-64" />
       <div className="skeleton squircle border border-line h-80" />
+      <div className="skeleton squircle border border-line h-64" />
     </div>
   )
 }
