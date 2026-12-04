@@ -1,11 +1,14 @@
 /*
   FiFoFun service worker.
 
-  What it deliberately does NOT do is more important than what it does: it never
-  caches a page, an RSC payload, or any API response. Every one of those carries
-  balances and transaction descriptions, and a service worker cache is ordinary
-  storage that survives sign-out and is readable by anyone who gets the device.
-  A stale balance is also worse than no balance, because it looks current.
+  It caches exactly one page: the home page's default view, so the last one
+  seen can be read in a dead zone (ADR 0013). Everything else, every other
+  page, RSC payload and API response, is never cached. Pages carry balances and
+  transaction descriptions, and a service worker cache is ordinary storage that
+  is readable by anyone who gets the device. So the one saved page is bounded
+  three ways: it is dropped on the way to /login (sign-out, an expired session),
+  it expires after a day, and it is served with the time it was saved stamped
+  into it, so the page can say the figures may have moved since.
 
   What it does cache is the immutable build output under /_next/static, whose
   filenames contain a content hash, plus the icons and one offline page. That is
@@ -13,9 +16,14 @@
   the network is gone.
 */
 
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL = `fifofun-shell-${VERSION}`
 const ASSETS = `fifofun-assets-${VERSION}`
+const PAGES = `fifofun-pages-${VERSION}`
+
+const HOME = '/'
+const SAVED_AT = 'x-fifofun-saved-at'
+const MAX_AGE_MS = 24 * 60 * 60 * 1000
 
 const OFFLINE_URL = '/offline'
 
@@ -63,6 +71,40 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+/** Keeps a copy of the home page with the time it was fetched. */
+function saveHome(response) {
+  const headers = new Headers(response.headers)
+  headers.set(SAVED_AT, new Date().toISOString())
+  return response
+    .clone()
+    .text()
+    .then((body) => caches.open(PAGES).then((cache) => cache.put(HOME, new Response(body, { status: 200, headers }))))
+}
+
+/**
+ * The saved home page, if it is younger than a day, with the save time written
+ * into its head where the page can read it. Older than that it is deleted:
+ * yesterday's balances are not worth showing as anything.
+ */
+function savedHome() {
+  return caches.open(PAGES).then((cache) =>
+    cache.match(HOME).then((hit) => {
+      if (!hit) return null
+      const savedAt = hit.headers.get(SAVED_AT)
+      if (!savedAt || Date.now() - Date.parse(savedAt) > MAX_AGE_MS) {
+        return cache.delete(HOME).then(() => null)
+      }
+      return hit.text().then(
+        (body) =>
+          new Response(body.replace('<head>', `<head><meta name="fifofun-saved-at" content="${savedAt}">`), {
+            status: 200,
+            headers: hit.headers,
+          }),
+      )
+    }),
+  )
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
@@ -71,6 +113,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+
+  // Whoever is heading for the sign-in page is not the person the saved page
+  // belongs to any more, or soon will not be.
+  if (url.pathname === '/login') {
+    event.waitUntil(caches.delete(PAGES))
+  }
 
   // Build output is content-hashed, so a cached copy can never be stale and is
   // always safe to serve without touching the network.
@@ -91,11 +139,23 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Navigations always go to the network. On failure the offline page is shown
-  // rather than a cached dashboard, because showing yesterday's balances as if
-  // they were today's is the one thing this app must never do.
+  // Navigations always go to the network first. On failure the home page falls
+  // back to its saved copy, stamped with its age; every other page, and a home
+  // page older than a day, gets the offline page.
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)))
+    const home = url.pathname === HOME && url.search === ''
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          // Only a page that was actually served to a signed-in reader: a
+          // redirect means the session is gone and the answer is /login.
+          if (home && response.ok && !response.redirected) event.waitUntil(saveHome(response))
+          return response
+        })
+        .catch(() =>
+          (home ? savedHome() : Promise.resolve(null)).then((saved) => saved ?? caches.match(OFFLINE_URL)),
+        ),
+    )
   }
 })
 
