@@ -9,6 +9,7 @@ import { formatIdr } from '@/lib/money'
 import { CONTROL } from '@/components/field-base'
 import { InfoTip } from '@/components/info-tip'
 import { SearchField } from '@/components/search-field'
+import { Art } from '@/components/art'
 import { X } from '@phosphor-icons/react/dist/ssr/X'
 
 /**
@@ -338,6 +339,7 @@ export function PeriodReport({ summary, raw, categories, accounts, ledgerSize, f
       </details>
 
       <div className="squircle rounded-md border border-line bg-surface p-4">
+        {summary.matched === 0 ? <Art name="laporan" className="mb-3 h-20" /> : null}
         <div className="flex items-start gap-1">
           <p className="min-w-0 flex-1 text-sm font-medium text-ink">
             {summary.matched === 0

@@ -15,6 +15,8 @@ const ART = {
   beranda: { width: 560, height: 758 },
   dana: { width: 560, height: 424 },
   masuk: { width: 560, height: 580 },
+  tinjau: { width: 560, height: 456 },
+  laporan: { width: 560, height: 857 },
 } as const
 
 export type ArtName = keyof typeof ART
