@@ -23,7 +23,6 @@ import { applyCategory, categoriseOne, type ActionResult } from './actions'
 import { subtractSettled } from './optimistic'
 import { topShareSentence, type QueueSummary } from './summary'
 import { CaretDown } from '@phosphor-icons/react/dist/ssr/CaretDown'
-import { ListChecks } from '@phosphor-icons/react/dist/ssr/ListChecks'
 import { Unavailable } from '@/components/unavailable'
 import { withToast } from '@/components/use-action-toast'
 
@@ -90,7 +89,7 @@ export function ReviewQueue({ groups, categories, accounts, remaining, options }
 
   if (groups.length === 0) {
     return (
-      <Unavailable glyph={ListChecks} heading title="Tidak ada yang menunggu keputusan">
+      <Unavailable art="tinjau" heading title="Tidak ada yang menunggu keputusan">
         Semua transaksi sudah punya kategori yang kamu setujui, entah langsung atau lewat aturan.
       </Unavailable>
     )

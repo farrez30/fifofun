@@ -143,8 +143,13 @@ test.describe('saringan laporan', () => {
     const filter = page.locator('details').first()
 
     await expect(filter).not.toHaveAttribute('open', /.*/)
-    await expect(filter.locator('summary')).toContainText('Sumber: Dicatat manual')
-    await expect(filter.locator('summary')).toContainText('cari “kopi”')
+    // The fold counts what it holds; the chips outside it name each one and
+    // take it off with one tap, so nothing is hidden behind the fold.
+    await expect(filter.locator('summary')).toContainText('2 aktif')
+    const chips = page.getByRole('list', { name: 'Filter yang aktif' })
+    await expect(chips).toContainText('Dicatat manual')
+    await expect(chips).toContainText('“kopi”')
+    await expect(page.getByRole('searchbox', { name: 'Cari transaksi' })).toHaveValue('kopi')
     // Applying a filter stays on the open view: the field rides with the form by id.
     await expect(page.locator('input[type="hidden"][name="bagian"][form="laporan-saring"]')).toHaveValue('cashflow')
     await expect(page.locator('form#laporan-saring')).toHaveCount(1)

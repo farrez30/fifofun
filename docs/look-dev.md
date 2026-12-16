@@ -38,6 +38,8 @@ Berlaku untuk ilustrasi besar di FiFoFun; ikon kecil tetap Phosphor.
 | Beranda, belum ada transaksi | lembar data masuk ke amplop | `public/art/beranda.webp` |
 | Dana, belum ada pos | tiga amplop dan toples koin | `public/art/dana.webp` |
 | Masuk | cincin ukur di atas tiga amplop | `public/art/masuk.webp` |
+| Tinjau, tidak ada yang menunggu | tumpukan amplop tertutup bertanda centang | `public/art/tinjau.webp` |
+| Laporan, tidak ada hasil | amplop terbuka kosong dan cincin pembesar | `public/art/laporan.webp` |
 
 Peta tidak dapat gambar: petanya selalu tampil, tidak ada keadaan kosong
 sendiri untuk dihiasi.

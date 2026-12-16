@@ -139,7 +139,6 @@ async function Report({ params }: { params: Record<string, string | string[] | u
       cashflows: filter.cashflows,
       categoryIds,
       accountIds,
-      search: filter.search,
       includePassThrough: filter.includePassThrough === true ? undefined : false,
       sources: filter.sources,
     }),

@@ -135,6 +135,57 @@ describe('summarisePeriod', () => {
     expect(summarisePeriod(LEDGER, { search: 'MAKAN' }).matched).toBe(1)
   })
 
+  describe('search beyond the description', () => {
+    const rows: Entry[] = [
+      entry('2026-03-03', 'Indomaret Kebon Jeruk', idr('51.000,00'), 'spending', {
+        categoryName: 'Makan/minum',
+        fromAccountName: 'GoPay',
+        note: 'titip ibu',
+      }),
+      entry('2026-03-04', 'Parkir motor', idr('5.000,00'), 'spending', {
+        categoryName: 'Parkir & Tol',
+        fromAccountName: 'Cash',
+      }),
+      entry('2026-03-05', 'Kopi', idr('121.252,29'), 'spending', {
+        categoryName: 'Jajan',
+        fromAccountName: 'GoPay',
+      }),
+    ]
+    const count = (search: string) => summarisePeriod(rows, { search }).matched
+
+    it('finds a row by its note, category, or account', () => {
+      expect(count('titip')).toBe(1)
+      expect(count('parkir')).toBe(1)
+      expect(count('gopay')).toBe(2)
+    })
+
+    it('needs every word, in any field and any order', () => {
+      expect(count('gopay jajan')).toBe(1)
+      expect(count('jajan gopay')).toBe(1)
+      expect(count('gopay parkir')).toBe(0)
+    })
+
+    it('finds a row by its exact amount however it was typed', () => {
+      expect(count('51000')).toBe(1)
+      expect(count('51.000')).toBe(1)
+      expect(count('Rp51.000')).toBe(1)
+      expect(count('rp 51.000')).toBe(1)
+      expect(count('121.252,29')).toBe(1)
+      expect(count('5000')).toBe(1)
+    })
+
+    it('does not treat part of an amount as a match', () => {
+      expect(count('5100')).toBe(0)
+      expect(count('51')).toBe(0)
+    })
+
+    it('ignores a blank search and keeps wildcards literal', () => {
+      expect(count('   ')).toBe(3)
+      expect(count('%')).toBe(0)
+      expect(count('_')).toBe(0)
+    })
+  })
+
   it('reports the span it actually matched, not the range asked for', () => {
     const summary = summarisePeriod(LEDGER, {
       from: new Date('2026-01-01'),
