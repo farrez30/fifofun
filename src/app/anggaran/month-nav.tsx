@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { CaretLeft } from '@phosphor-icons/react/dist/ssr/CaretLeft'
+import { CaretRight } from '@phosphor-icons/react/dist/ssr/CaretRight'
 import { NavHint } from '@/components/nav-hint'
 import { formatMonthKey } from '@/lib/datetime'
 import { addMonths } from '@/lib/ledger/funds'
@@ -26,8 +28,9 @@ export function MonthNav({ period, thisMonth }: { period: string; thisMonth: str
       <Link
         href={`/anggaran?bulan=${previous}`}
         rel="prev"
-        className={BUTTON_QUIET}
+        className={`${BUTTON_QUIET} gap-1.5`}
       >
+        <CaretLeft aria-hidden="true" className="size-4 shrink-0" />
         {formatMonthKey(previous)}
         <NavHint className="ml-1.5" />
       </Link>
@@ -39,9 +42,10 @@ export function MonthNav({ period, thisMonth }: { period: string; thisMonth: str
       <Link
         href={`/anggaran?bulan=${next}`}
         rel="next"
-        className={BUTTON_QUIET}
+        className={`${BUTTON_QUIET} gap-1.5`}
       >
         {formatMonthKey(next)}
+        <CaretRight aria-hidden="true" className="size-4 shrink-0" />
         <NavHint className="ml-1.5" />
       </Link>
 
@@ -63,6 +67,7 @@ export function MonthNav({ period, thisMonth }: { period: string; thisMonth: str
           id="bulan"
           type="month"
           name="bulan"
+          lang="id"
           defaultValue={period}
           className={CONTROL}
         />
