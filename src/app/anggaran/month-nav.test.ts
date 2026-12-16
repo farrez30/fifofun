@@ -30,6 +30,16 @@ describe('MonthNav', () => {
     expect(render('2026-10', '2026-12')).toContain('Bulan ini')
   })
 
+  it('keeps previous, current, and next in one three-column row, not a wrapping flex', () => {
+    const html = render('2026-12', '2026-12')
+    const row = html.match(/<div class="grid grid-cols-\[1fr_auto_1fr\][^"]*">([\s\S]*?)<\/div>/)
+    expect(row).not.toBeNull()
+    expect(row![1]).toContain('rel="prev"')
+    expect(row![1]).toContain('aria-current="date"')
+    expect(row![1]).toContain('rel="next"')
+    expect(row![1]).not.toContain('type="month"')
+  })
+
   it('asks for the month in Indonesian', () => {
     expect(render('2026-12', '2026-12')).toMatch(/<input[^>]*type="month"[^>]*lang="id"|<input[^>]*lang="id"[^>]*type="month"/)
   })
