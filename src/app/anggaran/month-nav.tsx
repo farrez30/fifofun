@@ -24,11 +24,15 @@ export function MonthNav({ period, thisMonth }: { period: string; thisMonth: str
   const next = addMonths(period, 1)
 
   return (
-    <nav aria-label="Bulan anggaran" className="flex flex-wrap items-center gap-3">
+    <nav aria-label="Bulan anggaran" className="space-y-3">
+      {/* Tiga kolom tetap: dua tetangga selebar sisa ruang dan bulan terbuka di
+          tengah. Dengan flex-wrap, panah di tombol membuat "Jan 2027" turun ke
+          baris kedua di 390 px dan langkahnya tidak terbaca sebagai satu deret. */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
       <Link
         href={`/anggaran?bulan=${previous}`}
         rel="prev"
-        className={`${BUTTON_QUIET} gap-1.5`}
+        className={`${BUTTON_QUIET} gap-1.5 justify-self-start`}
       >
         <CaretLeft aria-hidden="true" className="size-4 shrink-0" />
         {formatMonthKey(previous)}
@@ -42,13 +46,15 @@ export function MonthNav({ period, thisMonth }: { period: string; thisMonth: str
       <Link
         href={`/anggaran?bulan=${next}`}
         rel="next"
-        className={`${BUTTON_QUIET} gap-1.5`}
+        className={`${BUTTON_QUIET} gap-1.5 justify-self-end`}
       >
         {formatMonthKey(next)}
         <CaretRight aria-hidden="true" className="size-4 shrink-0" />
         <NavHint className="ml-1.5" />
       </Link>
+      </div>
 
+      <div className="flex flex-wrap items-center gap-3">
       {period === thisMonth ? null : (
         <Link
           href="/anggaran"
@@ -78,6 +84,7 @@ export function MonthNav({ period, thisMonth }: { period: string; thisMonth: str
           Buka
         </button>
       </form>
+      </div>
     </nav>
   )
 }
