@@ -5,10 +5,11 @@ import { formatJakarta } from '@/lib/datetime'
 import type { CategoryTotal, PeriodFilter, PeriodSummary } from '@/lib/ledger/period'
 import { CASHFLOW_LABELS, CASHFLOW_TYPES, type EntrySource } from '@/lib/ledger/types'
 import { SOURCE_LABELS } from '@/lib/ledger/edit'
-import { metaText } from '@/lib/meta'
 import { formatIdr } from '@/lib/money'
 import { CONTROL } from '@/components/field-base'
 import { InfoTip } from '@/components/info-tip'
+import { SearchField } from '@/components/search-field'
+import { X } from '@phosphor-icons/react/dist/ssr/X'
 
 /**
  * The filter form and its answer.
@@ -70,29 +71,39 @@ function value(raw: Props['raw'], key: string): string {
   return found ?? ''
 }
 
-/**
- * What the folded filter is set to, in one line. The form is folded on every
- * visit because seven fields were a phone screen above every view, and a fold
- * is only honest if what it holds is said on the outside.
- */
+/** A date from the address bar as the app writes dates everywhere else. */
 function day(text: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(text) ? formatJakarta(new Date(`${text}T00:00:00+07:00`), 'date') : text
 }
 
-function appliedFilters(raw: Props['raw']): string {
-  const parts: string[] = []
+/**
+ * One removable chip per active filter. Each links to the same report with that
+ * filter taken out and everything else kept, so narrowing is never a one-way
+ * street and the page says out loud what it is hiding.
+ */
+export function activeChips(raw: Props['raw']): { label: string; href: string }[] {
+  const defs: { keys: string[]; label: string | null }[] = []
   const from = value(raw, 'dari')
   const to = value(raw, 'sampai')
-  if (from || to) parts.push(`${from ? day(from) : 'awal'} sampai ${to ? day(to) : 'sekarang'}`)
+  if (from || to) defs.push({ keys: ['dari', 'sampai'], label: `${from ? day(from) : 'awal'} sampai ${to ? day(to) : 'sekarang'}` })
   const cashflow = value(raw, 'cashflow')
-  if (cashflow && cashflow in CASHFLOW_LABELS) parts.push(CASHFLOW_LABELS[cashflow as keyof typeof CASHFLOW_LABELS])
-  if (value(raw, 'kategori')) parts.push(value(raw, 'kategori'))
-  if (value(raw, 'akun')) parts.push(value(raw, 'akun'))
+  if (cashflow && cashflow in CASHFLOW_LABELS) defs.push({ keys: ['cashflow'], label: CASHFLOW_LABELS[cashflow as keyof typeof CASHFLOW_LABELS] })
+  if (value(raw, 'kategori')) defs.push({ keys: ['kategori'], label: value(raw, 'kategori') })
+  if (value(raw, 'akun')) defs.push({ keys: ['akun'], label: value(raw, 'akun') })
   const source = value(raw, 'sumber')
-  if (source && Object.hasOwn(SOURCE_LABELS, source)) parts.push(`Sumber: ${SOURCE_LABELS[source as EntrySource]}`)
-  if (value(raw, 'cari')) parts.push(`cari “${value(raw, 'cari')}”`)
-  if (value(raw, 'titipan') === 'ya') parts.push('dengan titipan')
-  return parts.length > 0 ? metaText(parts) : 'Semua transaksi'
+  if (source && Object.hasOwn(SOURCE_LABELS, source)) defs.push({ keys: ['sumber'], label: SOURCE_LABELS[source as EntrySource] })
+  if (value(raw, 'cari')) defs.push({ keys: ['cari'], label: `“${value(raw, 'cari')}”` })
+  if (value(raw, 'titipan') === 'ya') defs.push({ keys: ['titipan'], label: 'Dengan titipan' })
+
+  return defs.map(({ keys, label }) => {
+    const query = new URLSearchParams()
+    for (const [key, entry] of Object.entries(raw)) {
+      if (keys.includes(key) || key === 'hal') continue
+      for (const one of Array.isArray(entry) ? entry : entry === undefined ? [] : [entry]) query.append(key, one)
+    }
+    const text = query.toString()
+    return { label: label ?? '', href: text ? `/laporan?${text}#daftar` : '/laporan#daftar' }
+  })
 }
 
 /*
@@ -175,8 +186,40 @@ export function PeriodReport({ summary, raw, categories, accounts, ledgerSize, f
     Boolean(value(raw, 'dari') || value(raw, 'sampai') || value(raw, 'cashflow')) ||
     Boolean(value(raw, 'kategori') || value(raw, 'akun') || value(raw, 'cari') || value(raw, 'sumber'))
 
+  const chips = activeChips(raw)
+
   return (
     <div className="space-y-6">
+      <div className="space-y-3">
+        <div className="flex gap-2">
+          <SearchField form={formId} defaultValue={value(raw, 'cari')} />
+          <button
+            type="submit"
+            form={formId}
+            className="h-11 shrink-0 rounded-sm bg-accent px-4 text-sm font-medium text-paper transition-colors duration-150 hover:bg-accent-strong"
+          >
+            Cari
+          </button>
+        </div>
+
+        {chips.length > 0 ? (
+          <ul className="flex flex-wrap gap-2" aria-label="Filter yang aktif">
+            {chips.map((chip) => (
+              <li key={chip.label}>
+                <Link
+                  href={chip.href}
+                  className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface py-1 pl-3 pr-2.5 text-sm text-ink transition-colors duration-150 hover:bg-fill-quaternary active:bg-fill-quaternary"
+                  aria-label={`Hapus filter ${chip.label}`}
+                >
+                  <span className="truncate">{chip.label}</span>
+                  <X aria-hidden="true" className="size-3.5 shrink-0 text-ink-muted" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+
       <details className="group squircle rounded-md border border-line bg-surface">
         <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2 text-sm font-medium text-ink">
           <CaretDown
@@ -184,7 +227,9 @@ export function PeriodReport({ summary, raw, categories, accounts, ledgerSize, f
             className="size-4 shrink-0 text-ink-faint transition-transform duration-150 group-open:rotate-180"
           />
           Saring
-          <span className="min-w-0 truncate font-normal text-ink-muted">{appliedFilters(raw)}</span>
+          <span className="min-w-0 truncate font-normal text-ink-muted">
+            {chips.length > 0 ? `${chips.length} aktif` : 'Semua transaksi'}
+          </span>
         </summary>
         <form id={formId} method="get" className="border-t border-line p-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -255,17 +300,6 @@ export function PeriodReport({ summary, raw, categories, accounts, ledgerSize, f
               </select>
             </label>
 
-            <label>
-              <span className={LABEL}>Cari keterangan</span>
-              <input
-                type="search"
-                name="cari"
-                maxLength={100}
-                defaultValue={value(raw, 'cari')}
-                placeholder="misalnya indomaret"
-                className={CONTROL}
-              />
-            </label>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -329,22 +363,22 @@ export function PeriodReport({ summary, raw, categories, accounts, ledgerSize, f
         )}
 
         {summary.matched > 0 ? (
-          <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <dl className="mt-4 grid grid-cols-3 gap-3">
             <div>
               <dt className="text-xs text-ink-faint">Masuk</dt>
-              <dd className="tnum mt-1 font-mono text-xl text-under">
+              <dd className="tnum mt-1 font-mono text-sm text-under sm:text-xl">
                 <span aria-hidden="true">+</span>
                 {formatIdr(summary.inflow)}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-ink-faint">Keluar</dt>
-              <dd className="tnum mt-1 font-mono text-xl text-ink">{formatIdr(summary.outflow)}</dd>
+              <dd className="tnum mt-1 font-mono text-sm text-ink sm:text-xl">{formatIdr(summary.outflow)}</dd>
             </div>
             <div>
               <dt className="text-xs text-ink-faint">Selisih</dt>
               <dd
-                className={`tnum mt-1 font-mono text-xl ${summary.net < 0n ? 'text-over' : 'text-under'}`}
+                className={`tnum mt-1 font-mono text-sm sm:text-xl ${summary.net < 0n ? 'text-over' : 'text-under'}`}
               >
                 {summary.net < 0n ? '−' : summary.net > 0n ? '+' : ''}
                 {formatIdr(summary.net < 0n ? -summary.net : summary.net)}

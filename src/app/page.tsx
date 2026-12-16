@@ -17,6 +17,8 @@ import { Waterfall } from '@/components/chart/waterfall'
 import { BillsPanel } from '@/components/bills-panel'
 import { Money, Stat } from '@/components/money'
 import { KokpitPanel } from '@/components/kokpit'
+import { NavHint } from '@/components/nav-hint'
+import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass'
 import { buildKokpit } from '@/lib/ledger/kokpit'
 import { formatIdrCompact } from '@/lib/money'
 import { ReceivablesPanel } from '@/components/receivables-panel'
@@ -487,6 +489,15 @@ async function Dashboard({ akun, section }: { akun: string; section: Section }) 
 
   return (
     <div className="space-y-10">
+      <Link
+        href="/laporan#cari"
+        className="flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm text-ink-muted transition-colors duration-150 hover:bg-fill-quaternary active:bg-fill-quaternary"
+      >
+        <MagnifyingGlass aria-hidden="true" className="size-4 shrink-0 text-ink-faint" />
+        Cari transaksi
+        <NavHint className="ml-auto" />
+      </Link>
+
       <KokpitPanel
         kokpit={kokpit}
         review={budgetReview}

@@ -264,16 +264,9 @@ interface FetchOptions {
   categoryIds?: (string | null)[]
   /** Rows touching any of these accounts, on either side. */
   accountIds?: string[]
-  /** Case-insensitive substring of the description. */
-  search?: string
   /** Pass `false` to hide pass-through rows; anything else leaves them in. */
   includePassThrough?: boolean
   sources?: EntrySource[]
-}
-
-/** LIKE wildcards typed into the search box are text, not syntax. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
 /**
@@ -312,10 +305,6 @@ export async function getTransactions(
   if (options.accountIds?.length) {
     const ids = sql.param(options.accountIds)
     conditions.push(sql`(t.from_account_id = ANY(${ids}::uuid[]) OR t.to_account_id = ANY(${ids}::uuid[]))`)
-  }
-
-  if (options.search?.trim()) {
-    conditions.push(sql`t.description ILIKE ${`%${escapeLike(options.search.trim())}%`}`)
   }
 
   if (options.includePassThrough === false) conditions.push(sql`t.is_pass_through = false`)
