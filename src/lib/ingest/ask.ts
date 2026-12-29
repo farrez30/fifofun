@@ -70,9 +70,10 @@ export async function loadView(db: Scope, householdId: string, promptId: string)
       SELECT a.id, a.name FROM public.accounts a
       WHERE a.household_id = ${householdId} AND a.archived_at IS NULL
         AND a.id IS DISTINCT FROM ${row.from_account_id}
-      ORDER BY (SELECT count(*) FROM public.transactions u
+      ORDER BY (a.kind = 'bank') DESC,
+               (SELECT count(*) FROM public.transactions u
                 WHERE u.to_account_id = a.id AND u.deleted_at IS NULL) DESC, a.name
-      LIMIT 8`)
+      LIMIT 98`) // Telegram takes 100 buttons; two are the ways out below the accounts.
   } else {
     options = await suggestedCategories(db, householdId, promptId)
   }

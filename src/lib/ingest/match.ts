@@ -123,3 +123,16 @@ export function accountForHint(hint: string | undefined, accounts: NamedAccount[
   })
   return hits.length === 1 ? hits[0]!.id : null
 }
+
+/*
+  An own-account transfer from Livin' arrives with no hint: the recipient is the
+  owner's own name, and only the payer's note says which bank ("trf ke bca").
+  The "ke" is required, so "dari bca" or "kartu kredit bca" resolve to nothing
+  and get asked. Only for items the sender already marked as own-account.
+*/
+const TO_BCA = /\bke\s+(?:(?:rek\.?|rekening|bank)\s+)?bca\b(?!\s+(?:digital|syariah|finance))/i
+
+export function accountForNote(note: string, accounts: NamedAccount[], exclude?: string): string | null {
+  if (!TO_BCA.test(note)) return null
+  return accounts.find((account) => account.key === 'bca' && account.id !== exclude)?.id ?? null
+}
