@@ -3,7 +3,7 @@ import { firstMatch, type Rule } from '@/lib/ledger/rules'
 import { ruleAgreesWithDirection } from '@/lib/ledger/direction'
 import type { CashflowType } from '@/lib/ledger/types'
 import { dedupeKeyFor, isMoney, type DetailItem, type IngestItem, type MoneyItem } from './contract'
-import { accountForHint, DETAIL_WINDOW_MS, TWIN_WINDOW_MS, twinOf, type NamedAccount } from './match'
+import { accountForHint, accountForNote, DETAIL_WINDOW_MS, TWIN_WINDOW_MS, twinOf, type NamedAccount } from './match'
 
 /**
  * Writing what Agent OS pushed (ADR 0012).
@@ -193,7 +193,10 @@ async function writeMoney(db: Scope, ctx: Context, index: number, item: MoneyIte
     from = null
     to = bank.id
   } else if (item.kind === 'transfer') {
-    to = accountForHint(item.to_hint, ctx.accounts, bank.id)
+    // A hint names the other side outright; the note is only read without one.
+    to = item.to_hint
+      ? accountForHint(item.to_hint, ctx.accounts, bank.id)
+      : accountForNote(item.note, ctx.accounts, bank.id)
     if (to) {
       cashflow = 'transfer'
       categoryId = ctx.transferCategoryId

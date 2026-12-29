@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountForHint, pairUnique, twinOf, TWIN_WINDOW_MS } from './match'
+import { accountForHint, accountForNote, pairUnique, twinOf, TWIN_WINDOW_MS } from './match'
 
 const at = (minute: number) => new Date(Date.UTC(2026, 10, 27, 15, minute))
 const row = (id: string, minute: number, rupiah = 10_000) => ({ id, occurredAt: at(minute), amount: BigInt(rupiah) * 100n })
@@ -79,5 +79,32 @@ describe('accountForHint', () => {
     expect(accountForHint('', accounts)).toBeNull()
     expect(accountForHint(undefined, accounts)).toBeNull()
     expect(accountForHint('DANA', accounts)).toBeNull()
+  })
+})
+
+describe('accountForNote', () => {
+  const accounts = [
+    { id: 'mandiri', key: 'mandiri', name: 'Bank Mandiri' },
+    { id: 'bca', key: 'bca', name: 'Tabungan Utama' },
+    { id: 'blu', key: null, name: 'blu (BCA Digital)' },
+  ]
+
+  it.each(['trf ke bca', 'nabung ke bca', 'TF KE BCA', 'pindah ke rek BCA', 'ke rek. bca', 'ke rekening BCA buat sewa', 'ke bank bca'])(
+    'reads BCA as the destination in "%s"',
+    (note) => {
+      expect(accountForNote(note, accounts, 'mandiri')).toBe('bca')
+    },
+  )
+
+  it.each(['', 'nabung', 'dari bca', 'bayar kartu kredit bca', 'isi flazz bca', 'ke blu bca', 'ke bca digital', 'ke BCA Syariah', 'cicilan ke bca finance', 'ke bcaa', 'voucher ke bioskop'])(
+    'resolves nothing for "%s"',
+    (note) => {
+      expect(accountForNote(note, accounts, 'mandiri')).toBeNull()
+    },
+  )
+
+  it('never resolves to the account the money left, or when there is no BCA account', () => {
+    expect(accountForNote('trf ke bca', accounts, 'bca')).toBeNull()
+    expect(accountForNote('trf ke bca', accounts.filter((a) => a.key !== 'bca'), 'mandiri')).toBeNull()
   })
 })

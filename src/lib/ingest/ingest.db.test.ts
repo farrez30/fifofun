@@ -25,6 +25,7 @@ const { asService, insertInto, sql } = await import('@/db/query')
 const { ingest, ASK_WITHIN_MS } = await import('./write')
 const { answerPrompt, findTypedCategory, merchantWords, ruleFromPrompt, suggestedCategories, awaitText, waitingPrompt } = await import('./answer')
 const { foldEmailTwins } = await import('./fold')
+const { loadView } = await import('./ask')
 const { parseItems } = await import('./contract')
 
 const NOW = Date.UTC(2026, 10, 27, 16, 0)
@@ -140,6 +141,58 @@ describe('writing money items', () => {
     expect(await prompts()).toMatchObject([{ kind: 'account', status: 'open' }])
   })
 
+  const account = async (name: string, kind: string, key: string | null = null) =>
+    (await asService.one<{ id: string }>(insertInto('accounts', { household_id: home, name, kind, key }))).id
+
+  // Agent OS sends an own-name transfer as `transfer` with no to_hint; only the payer's note names the bank.
+  it.each(['trf ke bca', 'Nabung ke BCA'])('records an own-account transfer noted "%s" as a transfer to BCA', async (note) => {
+    const bca = await account('BCA', 'bank', 'bca')
+    await run(money({ kind: 'transfer', merchant: 'PEMILIK CONTOH', note, amount: 8_000_000 }))
+    const [row] = await emailRows()
+    expect(row).toMatchObject({ cashflow: 'transfer', from_account_id: mandiri, to_account_id: bca, category_id: antar, needs_review: false })
+    expect(await prompts()).toEqual([])
+  })
+
+  it('leaves a payment to somebody else as spending even when its note says ke bca', async () => {
+    await account('BCA', 'bank', 'bca')
+    await run(money({ kind: 'expense', merchant: 'PENERIMA CONTOH', note: 'trf ke bca' }))
+    const [row] = await emailRows()
+    expect(row).toMatchObject({ cashflow: 'spending', to_account_id: null, needs_review: true })
+    expect(await prompts()).toMatchObject([{ kind: 'category' }])
+  })
+
+  it('trusts the hint over the note', async () => {
+    await account('BCA', 'bank', 'bca')
+    await run(money({ kind: 'transfer', to_hint: 'GoPay', note: 'ganti uang ke bca' }))
+    expect((await emailRows())[0]).toMatchObject({ to_account_id: gopay })
+  })
+
+  it('asks, rather than reading the note, when the hint names a wallet the household lacks', async () => {
+    await account('BCA', 'bank', 'bca')
+    await run(money({ kind: 'transfer', to_hint: 'DANA', note: 'ganti uang ke bca' }))
+    expect((await emailRows())[0]).toMatchObject({ cashflow: 'spending', to_account_id: null })
+    expect(await prompts()).toMatchObject([{ kind: 'account' }])
+  })
+
+  it('offers every active account in an account question, banks first, so BCA is always there', async () => {
+    const bca = await account('BCA', 'bank', 'bca')
+    const archived = await account('Rekening Lama', 'bank')
+    await asService.rows(sql`UPDATE public.accounts SET archived_at = now() WHERE id = ${archived}`)
+    // Nine wallets that all have incoming money, BCA none: usage order alone would push it off.
+    for (let i = 1; i <= 9; i++) {
+      const wallet = await account(`Dompet ${i}`, 'ewallet')
+      await asService.rows(sql`
+        INSERT INTO public.transactions (household_id, occurred_at, description, amount, cashflow, to_account_id, source)
+        VALUES (${home}, ${new Date(RECENT - 86_400_000).toISOString()}, 'isi', 100, 'income', ${wallet}, 'manual')`)
+    }
+    await run(money({ kind: 'transfer', note: '' }))
+    const [prompt] = await prompts()
+    const names = (await loadView(asService, home, prompt!.id))!.options.map((o) => o.name)
+    expect(names[0]).toBe('BCA')
+    expect(names).toEqual(['BCA', 'Dompet 1', 'Dompet 2', 'Dompet 3', 'Dompet 4', 'Dompet 5', 'Dompet 6', 'Dompet 7', 'Dompet 8', 'Dompet 9', 'GoPay'])
+    expect((await loadView(asService, home, prompt!.id))!.options[0]!.id).toBe(bca)
+  })
+
   it('applies a household rule and keeps its cashflow', async () => {
     await asService.rows(sql`
       INSERT INTO public.categorization_rules (household_id, match_type, pattern, category_id, cashflow)
@@ -150,7 +203,7 @@ describe('writing money items', () => {
   })
 
   it('turns the Agent OS hint into a first guess when no rule matched, still for review', async () => {
-    await run(money({ category_hint: 'Food' }), money({ category_hint: 'Unknown', ref: 'MDR-hint-none-01' }))
+    await run(money({ category_hint: 'Food' }), money({ category_hint: 'Unknown', ref: 'MDR-hint-none-01', ts: RECENT + 1000 }))
     const rows = await emailRows()
     expect(rows.map((r) => [r.category_id, r.needs_review])).toEqual([
       [makan, true],
